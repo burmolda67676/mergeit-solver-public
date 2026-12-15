@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MergeIt — помощник по базе v3.3
 // @namespace    mergeit-local-helper
-// @version      3.3.27
+// @version      3.3.28
 // @description  Ответы по базе, зимняя тема и журнал ошибок
 // @match        https://mergeit.ru/app/*
 // @match        https://*.mergeit.ru/app/*
@@ -9,7 +9,7 @@
 // @grant        none
 // @updateURL    https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/updates/MergeIt_helper.meta.js
 // @downloadURL  https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/updates/MergeIt_helper.user.js
-// @publishedAt  2026-12-15T22:06:01+00:00
+// @publishedAt  2026-12-15T22:07:41+00:00
 // ==/UserScript==
 
 (() => {
@@ -128,21 +128,23 @@
     document.addEventListener('visibilitychange', onVisibilityChange);
     const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
     const keys = () => [...document.querySelectorAll('.pine-stage:not([data-empty="true"]) button.pine-key[aria-label^="Огонёк "]')].slice(0, 9);
-    play.onclick = async () => {
+    async function playSongs(selectedSong) {
+      const single = Boolean(selectedSong);
+      const playlist = single ? [selectedSong] : songs;
       if (playing) return stopMusic('Мелодии остановлены.');
       if (keys().length !== 9) {
         status.textContent = 'Включи гирлянду с игрушками в «Украшениях».';
         return;
       }
-      if (!window.confirm('Запустить автомелодии для 32 секретных достижений? Официально они будут доступны ближе к концу события.')) return;
+      if (!single && !window.confirm('Запустить автомелодии для 32 секретных достижений? Официально они будут доступны ближе к концу события.')) return;
       playing = true;
       render();
       const currentRun = ++runId;
       try {
-        for (const [index, [id, name, notes]] of songs.entries()) {
+        for (const [index, [id, name, notes]] of playlist.entries()) {
           if (currentRun !== runId) return;
-          if (known.has(id)) continue;
-          status.textContent = (index + 1) + '/32 · ' + name;
+          if (!single && known.has(id)) continue;
+          status.textContent = single ? 'Играю «' + name + '»…' : (index + 1) + '/32 · ' + name;
           await delay(850);
           const sequence = id === 14 ? Array.from({length: 100}, (_, i) => i % 9) : [...notes].map(Number);
           for (const note of sequence) {
@@ -156,13 +158,18 @@
           if (currentRun !== runId) return;
           if (!known.has(id)) return stopMusic('Песенник не подтвердил «' + name + '». Подтверждено ' + songs.filter(song => known.has(song[0])).length + '/32.');
         }
-        stopMusic('Песенник подтвердил все 32 мелодии.');
+        stopMusic(single ? 'Мелодия сыграна: «' + selectedSong[1] + '».' : 'Песенник подтвердил все 32 мелодии.');
       } catch {
         if (currentRun === runId) stopMusic('Ошибка воспроизведения. Проверь гирлянду и повтори запуск.');
       }
-    };
+    }
+    play.onclick = () => playSongs();
     render();
     return {
+      playSong(name) {
+        const song = songs.find(entry => entry[1] === name);
+        if (song) void playSongs(song);
+      },
       stop() {
         stopSnow();
         if (playing) stopMusic('Мелодии остановлены.');
@@ -1394,7 +1401,16 @@ ${commands.join('\n')}`);
     const title = document.createElement('dt');
     const sequence = document.createElement('dd');
     title.textContent = name;
-    sequence.textContent = notes;
+    sequence.textContent = notes + ' ';
+    const launch = document.createElement('button');
+    launch.type = 'button';
+    launch.className = 'mi-icon';
+    launch.textContent = '▶';
+    launch.title = 'Сыграть «' + name + '»';
+    launch.setAttribute('aria-label', launch.title);
+    launch.style.cssText = 'display:inline-grid;vertical-align:middle;width:25px;height:23px;font-size:12px';
+    launch.onclick = () => winterControls.playSong(name);
+    sequence.append(launch);
     songList.append(title, sequence);
   }
   const bonusHint = document.createElement('p');
@@ -1493,7 +1509,7 @@ ${commands.join('\n')}`);
   updateCourseSummary();
   const courseSummaryObserver=new MutationObserver(updateCourseSummary);
   courseSummaryObserver.observe(document.body,{childList:true,subtree:true});
-  const version=document.createElement('span'); version.textContent='v3.3.27';
+  const version=document.createElement('span'); version.textContent='v3.3.28';
   const updateArea = document.createElement('span');
   updateArea.style.cssText = 'display:inline-flex;align-items:center;gap:4px';
   const checkUpdate = document.createElement('button');
