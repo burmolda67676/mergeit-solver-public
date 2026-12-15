@@ -1,0 +1,47 @@
+{
+  "2": {
+    "file": "MergeIt_02-4b7c862d9e1a.json",
+    "sha256": "4b7c862d9e1a17e8855bc63227e3a00cf04e34aa5cd3b0b3e1a86eb258414132",
+    "publishedAt": "2026-12-15T22:10:45+00:00"
+  },
+  "3": {
+    "file": "MergeIt_03-55f45fc91ae9.json",
+    "sha256": "55f45fc91ae98cd0e8fc5e9970f769d8237ad00737c98271f7a724b4c626f577",
+    "publishedAt": "2026-12-15T22:10:45+00:00"
+  },
+  "8": {
+    "file": "MergeIt_08-99ee9069cb64.json",
+    "sha256": "99ee9069cb64a7670219023b78023700acb54aee1d120d90589c746c3b08eadf",
+    "publishedAt": "2026-12-16T02:05:00+03:00"
+  },
+  "11": {
+    "file": "MergeIt_11-b17f8f2edffb.json",
+    "sha256": "b17f8f2edffbcf3c051c2592f0c2455eec7272422088bcef778402378c0ed2b1",
+    "publishedAt": "2026-12-15T22:10:45+00:00"
+  },
+  "30": {
+    "file": "MergeIt_30-7a20040bd859.json",
+    "sha256": "7a20040bd8595e8fe1d4824211a8f471b7cfec8207a7f7e20fe8295e94d4f16f",
+    "publishedAt": "2026-12-15T22:10:45+00:00"
+  },
+  "31": {
+    "file": "MergeIt_31-0c6011de607f.json",
+    "sha256": "0c6011de607fd37e02358e7bec6adf0d497ecac8b8477d9571c6be4eae3083f1",
+    "publishedAt": "2026-12-15T22:10:45+00:00"
+  },
+  "35": {
+    "file": "MergeIt_35-3f8c05c07de2.json",
+    "sha256": "3f8c05c07de28988b90a90e5b3985d53ba14804eabc482a60ebd4069db011444",
+    "publishedAt": "2026-12-15T22:10:45+00:00"
+  },
+  "37": {
+    "file": "MergeIt_37-dd5663e748e6.json",
+    "sha256": "dd5663e748e6c5602fb1ebb97abdb81b09bc9afb8a821b3b70390ebcd48c0599",
+    "publishedAt": "2026-12-15T22:10:45+00:00"
+  },
+  "43": {
+    "file": "MergeIt_43-e7bce0378030.json",
+    "sha256": "e7bce0378030216728336279964ee15a777a9e2cb3bbed21d5984eac76fb4f92",
+    "publishedAt": "2026-12-15T22:10:45+00:00"
+  }
+}
