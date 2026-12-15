@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         v3.4.3 — MergeIt — помощник по базе
+// @name         v3.4.4 — MergeIt — помощник по базе
 // @namespace    mergeit-local-helper
-// @version      3.4.3
+// @version      3.4.4
 // @description  Ответы по базе, зимняя тема и журнал ошибок
 // @match        https://mergeit.ru/app/*
 // @match        https://*.mergeit.ru/app/*
@@ -9,5 +9,5 @@
 // @grant        none
 // @updateURL    https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/updates/MergeIt_helper.meta.js
 // @downloadURL  https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/updates/MergeIt_helper.user.js
-// @publishedAt  2026-12-15T22:30:36+00:00
+// @publishedAt  2026-12-15T22:32:32+00:00
 // ==/UserScript==

@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         v3.4.3 — MergeIt — помощник по базе
+// @name         v3.4.4 — MergeIt — помощник по базе
 // @namespace    mergeit-local-helper
-// @version      3.4.3
+// @version      3.4.4
 // @description  Ответы по базе, зимняя тема и журнал ошибок
 // @match        https://mergeit.ru/app/*
 // @match        https://*.mergeit.ru/app/*
@@ -9,7 +9,7 @@
 // @grant        none
 // @updateURL    https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/updates/MergeIt_helper.meta.js
 // @downloadURL  https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/updates/MergeIt_helper.user.js
-// @publishedAt  2026-12-15T22:30:36+00:00
+// @publishedAt  2026-12-15T22:32:32+00:00
 // ==/UserScript==
 
 (() => {
@@ -357,6 +357,7 @@
     #mergeit-helper-panel .mi-footer{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:13px;font-size:10px;color:#627086}
     #mergeit-helper-panel[data-collapsed="true"]{width:260px;padding:13px 15px}
     #mergeit-helper-panel[data-collapsed="true"]>:not(.mi-header):not(style){display:none!important}
+    #mergeit-helper-panel[data-collapsed="true"] .mi-brand strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     @keyframes mi-helper-pulse{50%{opacity:.35}}
     #mergeit-helper-panel .mi-pet{position:relative;flex:none;display:flex;padding:0;border:0;background:none;cursor:pointer}
     #mergeit-helper-panel .mi-pet img{transform-origin:center}
@@ -1619,7 +1620,7 @@ ${commands.join('\n')}`);
     themeButton.textContent = isWinter ? '❄' : '🍊';
     themeButton.title = isWinter ? 'Включить обычную тему' : 'Включить зимнюю тему';
     themeButton.setAttribute('aria-pressed', String(isWinter));
-    title.textContent = isWinter ? '❄ MergeIt' : sprinkleMandarins('MergeIt', 2);
+    title.textContent = isWinter ? '❄\u00a0MergeIt' : sprinkleMandarins('MergeIt', 2);
     subtitle.textContent = isWinter ? 'Зимний помощник' : sprinkleMandarins('Помощник по курсам', 2);
     mandarinSlots.forEach((slot, i) => { slot.textContent = isWinter && i % 3 !== 0 ? '❄' : '🍊'; });
   }
@@ -1672,7 +1673,7 @@ ${commands.join('\n')}`);
   updateCourseSummary();
   const courseSummaryObserver=new MutationObserver(updateCourseSummary);
   courseSummaryObserver.observe(document.body,{childList:true,subtree:true});
-  const version=document.createElement('span'); version.textContent='v3.4.3';
+  const version=document.createElement('span'); version.textContent='v3.4.4';
   const updateArea = document.createElement('span');
   updateArea.style.cssText = 'display:inline-flex;align-items:center;gap:4px';
   const checkUpdate = document.createElement('button');
@@ -1758,6 +1759,5 @@ ${commands.join('\n')}`);
   }catch{}
   window.MergeItHelper = {start:() => { if(isLesson) return run(false); }, executeOne:() => { if(isLesson) return run(true); }, stop, destroy() { stop(); winterControls.destroy(); alive = false; clearInterval(mandarinTimer); clearInterval(attemptCounterTimer); courseSummaryObserver.disconnect(); clearTimeout(petTimer); activeMandarin?.cancel(); mandarinCounter.remove(); window.removeEventListener('resize',clampPanel); panel.remove(); delete window.MergeItHelper; }};
   say(storageWarning || `«Выполнить» — одно задание.\n«Авто» — продолжать с переходами.`);
-  if (!isLesson) collapseButton.click();
   if (isLesson && autoResume) run(false);
 })();
