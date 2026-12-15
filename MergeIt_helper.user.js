@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MergeIt — помощник по базе v3.3
 // @namespace    mergeit-local-helper
-// @version      3.3.26
+// @version      3.3.27
 // @description  Ответы по базе, зимняя тема и журнал ошибок
 // @match        https://mergeit.ru/app/*
 // @match        https://*.mergeit.ru/app/*
@@ -9,6 +9,7 @@
 // @grant        none
 // @updateURL    https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/updates/MergeIt_helper.meta.js
 // @downloadURL  https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/updates/MergeIt_helper.user.js
+// @publishedAt  2026-12-15T22:06:01+00:00
 // ==/UserScript==
 
 (() => {
@@ -1492,8 +1493,59 @@ ${commands.join('\n')}`);
   updateCourseSummary();
   const courseSummaryObserver=new MutationObserver(updateCourseSummary);
   courseSummaryObserver.observe(document.body,{childList:true,subtree:true});
-  const version=document.createElement('span'); version.textContent='v3.3.26';
-  footer.append(footerInfo,version); panel.append(footer);
+  const version=document.createElement('span'); version.textContent='v3.3.27';
+  const updateArea = document.createElement('span');
+  updateArea.style.cssText = 'display:inline-flex;align-items:center;gap:4px';
+  const checkUpdate = document.createElement('button');
+  checkUpdate.type = 'button';
+  checkUpdate.className = 'mi-icon';
+  checkUpdate.textContent = '↻';
+  checkUpdate.title = 'Проверить обновления';
+  checkUpdate.setAttribute('aria-label', checkUpdate.title);
+  updateArea.append(version, checkUpdate);
+  footer.append(footerInfo, updateArea);
+  const updateStatus = document.createElement('p');
+  updateStatus.style.cssText = 'width:100%;margin:0;color:#b8c5d6;white-space:pre-line';
+  updateStatus.setAttribute('role', 'status');
+  updateStatus.hidden = true;
+  footer.append(updateStatus);
+  panel.append(footer);
+
+  const updateCheckKey = 'mergeit-update-check-v1';
+  const formatUpdateDate = date => new Intl.DateTimeFormat('ru', {
+    dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Moscow',
+  }).format(date);
+  checkUpdate.onclick = async () => {
+    updateStatus.hidden = false;
+    checkUpdate.disabled = true;
+    let previous;
+    try { previous = localStorage.getItem(updateCheckKey); } catch {}
+    updateStatus.textContent = 'Проверяю…' + (previous ? '\nПоследняя проверка: ' + previous + ' МСК' : '');
+    try {
+      const response = await fetch('https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/updates/MergeIt_helper.meta.js', {
+        cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(10000),
+      });
+      if (!response.ok) throw Error('HTTP ' + response.status);
+      const metadata = await response.text();
+      const latest = metadata.match(/^\/\/\s*@version\s+(\d+\.\d+\.\d+)\s*$/m)?.[1];
+      if (!latest) throw Error('версия не найдена');
+      const currentParts = version.textContent.slice(1).split('.').map(Number);
+      const difference = latest.split('.').map((part, i) => Number(part) - currentParts[i]).find(Boolean) ?? 0;
+      const checked = formatUpdateDate(new Date());
+      const published = new Date(metadata.match(/^\/\/\s*@publishedAt\s+(\S+)/m)?.[1]);
+      const message = difference > 0 ? 'Доступна v' + latest + '. Установи её через расширение.' :
+        difference < 0 ? 'Установленная версия новее опубликованной.' : 'Установлена актуальная версия.';
+      updateStatus.textContent = [message, 'Последняя проверка: ' + checked + ' МСК',
+        Number.isFinite(+published) ? 'Опубликовано: ' + formatUpdateDate(published) + ' МСК' : ''].filter(Boolean).join('\n');
+      try { localStorage.setItem(updateCheckKey, checked); } catch {}
+    } catch (error) {
+      updateStatus.textContent = 'Не удалось проверить обновление: ' + error.message +
+        '\nПоследняя успешная проверка: ' + (previous ? previous + ' МСК' : '—');
+    } finally {
+      checkUpdate.disabled = false;
+      clampPanel();
+    }
+  };
   function clampPanel() {
     if (!panel.isConnected) return;
     const r=panel.getBoundingClientRect();
