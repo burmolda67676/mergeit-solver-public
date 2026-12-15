@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         MergeIt — помощник по базе v3.3
+// @name         v3.4.1 — MergeIt — помощник по базе
 // @namespace    mergeit-local-helper
-// @version      3.4.0
+// @version      3.4.1
 // @description  Ответы по базе, зимняя тема и журнал ошибок
 // @match        https://mergeit.ru/app/*
 // @match        https://*.mergeit.ru/app/*
@@ -9,7 +9,7 @@
 // @grant        none
 // @updateURL    https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/updates/MergeIt_helper.meta.js
 // @downloadURL  https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/updates/MergeIt_helper.user.js
-// @publishedAt  2026-12-15T22:11:58+00:00
+// @publishedAt  2026-12-15T22:16:04+00:00
 // ==/UserScript==
 
 (() => {
@@ -1507,7 +1507,14 @@ ${commands.join('\n')}`);
         (remote ? ' · опубликована ' + formatUpdateDate(new Date(remote.publishedAt)) + ' SPB' : '');
       const update = baseButton('Обновить', () => syncBases([id]));
       update.disabled = basesBusy || Boolean(baseCatalog && (!remote || remote.sha256 === course.remoteRevision));
-      row.append(title, details, update);
+      const openCourse = baseButton('Открыть курс', () => {
+        stop();
+        location.assign('/app/learn/' + startStep + '?course=' + id);
+      });
+      const startStep = String(course.startStep || course.steps[0]?.id || '');
+      openCourse.disabled = !/^\d+$/.test(startStep);
+      openCourse.style.marginLeft = '6px';
+      row.append(title, details, update, openCourse);
       baseList.append(row);
     }
   }
@@ -1645,7 +1652,7 @@ ${commands.join('\n')}`);
   updateCourseSummary();
   const courseSummaryObserver=new MutationObserver(updateCourseSummary);
   courseSummaryObserver.observe(document.body,{childList:true,subtree:true});
-  const version=document.createElement('span'); version.textContent='v3.4.0';
+  const version=document.createElement('span'); version.textContent='v3.4.1';
   const updateArea = document.createElement('span');
   updateArea.style.cssText = 'display:inline-flex;align-items:center;gap:4px';
   const checkUpdate = document.createElement('button');
