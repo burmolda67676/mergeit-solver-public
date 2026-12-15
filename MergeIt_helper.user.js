@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         v3.4.1 — MergeIt — помощник по базе
+// @name         v3.4.2 — MergeIt — помощник по базе
 // @namespace    mergeit-local-helper
-// @version      3.4.1
+// @version      3.4.2
 // @description  Ответы по базе, зимняя тема и журнал ошибок
 // @match        https://mergeit.ru/app/*
 // @match        https://*.mergeit.ru/app/*
@@ -9,7 +9,7 @@
 // @grant        none
 // @updateURL    https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/updates/MergeIt_helper.meta.js
 // @downloadURL  https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/updates/MergeIt_helper.user.js
-// @publishedAt  2026-12-15T22:16:04+00:00
+// @publishedAt  2026-12-15T22:22:16+00:00
 // ==/UserScript==
 
 (() => {
@@ -64,6 +64,27 @@
     info.textContent = '32 секретных достижения за мелодии. Официально они будут доступны ближе к концу события.';
     const status = document.createElement('p');
     status.setAttribute('role', 'status');
+    const randomProfile = document.createElement('button');
+    randomProfile.type = 'button';
+    randomProfile.className = 'mi-button';
+    randomProfile.textContent = '🎲 Случайный профиль';
+    const snowActions = document.createElement('div');
+    snowActions.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px';
+    snowActions.append(snow, randomProfile);
+    controls.prepend(snowActions);
+
+    function onPageExit() { collectProfiles(); }
+    window.addEventListener('pagehide', onPageExit);
+    randomProfile.onclick = () => {
+      const current = location.pathname.replace(/\/$/, '');
+      const choices = collectProfiles().filter(path => path !== current);
+      if (!choices.length) {
+        status.textContent = 'Ссылок на другие профили пока нет. Открой страницу MergeIt со списком участников в этой вкладке.';
+        return;
+      }
+      location.assign(choices[Math.floor(Math.random() * choices.length)]);
+    };
+
     controls.append(info, status);
     parent.append(controls);
 
@@ -176,6 +197,7 @@
       },
       destroy() {
         this.stop();
+        window.removeEventListener('pagehide', onPageExit);
         window.removeEventListener('winter:songbook', readSongbook);
         document.removeEventListener('visibilitychange', onVisibilityChange);
         controls.remove();
@@ -184,7 +206,27 @@
   }
 
   const isLesson = /^\/app\/learn\/\d+(?:\/|$)/.test(location.pathname);
-  if (!isLesson && !/^\/app\/(?:users\/\d+|winter)\/?$/.test(location.pathname)) return;
+  const profilesKey = 'mergeit-winter-seen-profiles-v1';
+  function collectProfiles() {
+    let seen = [];
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(profilesKey) || '[]');
+      if (Array.isArray(saved)) seen = saved;
+    } catch {}
+    const discovered = [...document.querySelectorAll('a[href]')].flatMap(link => {
+      try {
+        const url = new URL(link.getAttribute('href'), location.href);
+        return url.origin === location.origin ? [url.pathname.replace(/\/$/, '')] : [];
+      } catch { return []; }
+    });
+    const profiles = [...new Set([...seen, ...discovered].filter(path => /^\/app\/users\/\d+$/.test(path)))].slice(-150);
+    try { sessionStorage.setItem(profilesKey, JSON.stringify(profiles)); } catch {}
+    return profiles;
+  }
+  if (!isLesson && !/^\/app\/(?:users\/\d+|winter)\/?$/.test(location.pathname)) {
+    window.addEventListener('pagehide', collectProfiles, {once:true});
+    return;
+  }
   let autoResume = false;
   try { autoResume = isLesson && sessionStorage.getItem('mergeit-helper-running-v1') === '1'; } catch {}
   window.MergeItHelper?.destroy();
@@ -1652,7 +1694,7 @@ ${commands.join('\n')}`);
   updateCourseSummary();
   const courseSummaryObserver=new MutationObserver(updateCourseSummary);
   courseSummaryObserver.observe(document.body,{childList:true,subtree:true});
-  const version=document.createElement('span'); version.textContent='v3.4.1';
+  const version=document.createElement('span'); version.textContent='v3.4.2';
   const updateArea = document.createElement('span');
   updateArea.style.cssText = 'display:inline-flex;align-items:center;gap:4px';
   const checkUpdate = document.createElement('button');
