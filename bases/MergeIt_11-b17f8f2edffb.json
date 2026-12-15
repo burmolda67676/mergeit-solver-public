@@ -1,0 +1,3346 @@
+{
+  "schema": "mergeit-answer-base-v1",
+  "courses": [
+    {
+      "id": "11",
+      "title": "SQL с нуля",
+      "steps": [
+        {
+          "id": "1539",
+          "type": "sql",
+          "content": {
+            "instruction": "# Все данные о студентах\n\nВы начинаете работать с базой данных **Академии** — учебной БД, которую мы развиваем на протяжении всего курса. В ней хранятся студенты, преподаватели, курсы, записи на курсы и оценки.\n\n<div style=\"text-align:center\">\n\n![image](https://www.mergeit.ru/uploads/57ac82c706917cd396bcb94da5e4ff6b.png)\n\n</div>\n\n## Когда применять\n\nПервый запрос к новой таблице почти всегда один и тот же: посмотреть, что вообще в ней лежит. Для этого нужно выбрать **все столбцы всех строк**.\n\n## Схема и данные\n\nВ песочнице курса создана таблица `students` (12 студентов Академии):\n\n\n| id  | name           | city   | group\\_number | grade |\n| --- | -------------- | ------ | ------------- | ----- |\n| 1   | Анна Смирнова  | Москва | БИТ-21        | 92    |\n| 2   | Борис Волков   | Москва | БИТ-21        | 78    |\n| 3   | Вера Соколова  | Казань | БИТ-22        | 85    |\n| ... | ...            | ...    | ...           | ...   |\n| 12  | Ольга Тихонова | Москва | БИТ-21        | 66    |\n\n\nПолные столбцы: `id`, `name`, `email`, `city`, `group_number`, `grade`, `phone`, `birth_date`. Всего в таблице **12 строк**.\n\n## Задание\n\nНапишите запрос, который выведет **все столбцы всех студентов**.\n\n## Формат вывода\n\n- все 8 столбцов таблицы `students` (порядок столбцов не важен);\n- все 12 строк (порядок строк не важен).\n\n```sql\n-- пример структуры результата\nid | name           | email                 | city      | group_number | grade | phone          | birth_date\n1  | Анна Смирнова  | anna.smirnova@mail.ru | Москва    | БИТ-21       | 92    | +7-900-100-... | 2003-04-15\n```\n\n<details>\n<summary>Подсказка</summary>\n\nВспомните конструкцию `SELECT <столбцы> FROM <таблица>`. Если столбцы не перечислять, а поставить специальный символ, запрос вернёт их все сразу.\n\n</details>\n\n<div style=\"text-align:center\">\n\n![image](https://www.mergeit.ru/uploads/5179c4c1bf7d587c6c7f4709b06e6599.png)\n\n</div>\n\n",
+            "max_rows": 100,
+            "order_matters": false,
+            "seed_sql": "CREATE TABLE students (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) NOT NULL UNIQUE,\n  city VARCHAR(100) NOT NULL,\n  group_number VARCHAR(10),\n  grade SMALLINT NOT NULL CHECK (grade BETWEEN 0 AND 100),\n  phone VARCHAR(20),\n  birth_date DATE\n);\nINSERT INTO students (id, name, email, city, group_number, grade, phone, birth_date) VALUES\n(1, 'Анна Смирнова', 'anna.smirnova@mail.ru', 'Москва', 'БИТ-21', 92, '+7-900-100-11-01', '2003-04-15'),\n(2, 'Борис Волков', 'boris.volkov@mail.ru', 'Москва', 'БИТ-21', 78, '+7-900-100-11-02', '2002-11-30'),\n(3, 'Вера Соколова', 'vera.sokolova@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-01-22'),\n(4, 'Глеб Орлов', 'gleb.orlov@mail.ru', 'Санкт-Петербург', 'ПИН-21', 64, '+7-900-100-11-04', '2003-07-09'),\n(5, 'Дарья Лебедева', 'darya.lebedeva@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-03-17'),\n(6, 'Егор Кузнецов', 'egor.kuznetsov@mail.ru', 'Москва', 'ПИН-21', 78, '+7-900-100-11-06', '2002-09-05'),\n(7, 'Жанна Павлова', 'zhanna.pavlova@mail.ru', 'Самара', 'ПИН-22', 88, NULL, '2003-12-11'),\n(8, 'Иван Смирнов', 'ivan.smirnov@mail.ru', 'Санкт-Петербург', 'БИТ-21', 59, '+7-900-100-11-08', '2001-06-28'),\n(9, 'Кира Новикова', 'kira.novikova@mail.ru', 'Казань', 'БИТ-22', 95, NULL, '2004-05-02'),\n(10, 'Лев Медведев', 'lev.medvedev@mail.ru', 'Самара', 'ПИН-22', 70, NULL, '2002-02-14'),\n(11, 'Марк Егоров', 'mark.egorov@mail.ru', 'Тверь', 'ПИН-22', 81, NULL, '2003-10-19'),\n(12, 'Ольга Тихонова', 'olga.tikhonova@mail.ru', 'Москва', 'БИТ-21', 66, '+7-900-100-11-12', '2001-08-23');\n"
+          },
+          "sqlAnswer": "SELECT * FROM students;",
+          "sqlPrompt": "Напишите запрос, который выведет все столбцы всех студентов."
+        },
+        {
+          "id": "1540",
+          "type": "sql",
+          "content": {
+            "instruction": "# Имя и оценка каждого студента\n\nВ прошлом задании мы выбрали всё подряд. Теперь отберём **только нужные столбцы** — это называется проекцией. Так запрос возвращает ровно те данные, которые нужны, и не тянет лишние (например, email и дату рождения).\n\n<div style=\"text-align:center\">\n\n![image](https://www.mergeit.ru/uploads/26331f233f1c996a99fadab5ca37ebe8.png)\n\n</div>\n\n## Схема и данные\n\nТаблица `students` (фрагмент, всего 12 строк):\n\n\n| id  | name          | city   | grade |\n| --- | ------------- | ------ | ----- |\n| 1   | Анна Смирнова | Москва | 92    |\n| 2   | Борис Волков  | Москва | 78    |\n| 3   | Вера Соколова | Казань | 85    |\n| ... | ...           | ...    | ...   |\n\n\n## Задание\n\nВыведите **имя** (`name`) и **итоговую оценку** (`grade`) каждого студента.\n\n## Формат вывода\n\n- ровно 2 столбца: `name`, `grade` (порядок столбцов не важен);\n- 12 строк — по одной на каждого студента (порядок строк не важен).\n\n```sql\n-- пример структуры результата\nname           | grade\nАнна Смирнова  | 92\nБорис Волков   | 78\n```\n\n<details>\n<summary>Подсказка</summary>\n\nПосле `SELECT` перечислите нужные столбцы через запятую: `SELECT столбец1, столбец2 FROM students`.\n\n</details>\n\n",
+            "max_rows": 100,
+            "order_matters": false,
+            "seed_sql": "CREATE TABLE students (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) NOT NULL UNIQUE,\n  city VARCHAR(100) NOT NULL,\n  group_number VARCHAR(10),\n  grade SMALLINT NOT NULL CHECK (grade BETWEEN 0 AND 100),\n  phone VARCHAR(20),\n  birth_date DATE\n);\nINSERT INTO students (id, name, email, city, group_number, grade, phone, birth_date) VALUES\n(1, 'Анна Смирнова', 'anna.smirnova@mail.ru', 'Москва', 'БИТ-21', 92, '+7-900-100-11-01', '2003-04-15'),\n(2, 'Борис Волков', 'boris.volkov@mail.ru', 'Москва', 'БИТ-21', 78, '+7-900-100-11-02', '2002-11-30'),\n(3, 'Вера Соколова', 'vera.sokolova@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-01-22'),\n(4, 'Глеб Орлов', 'gleb.orlov@mail.ru', 'Санкт-Петербург', 'ПИН-21', 64, '+7-900-100-11-04', '2003-07-09'),\n(5, 'Дарья Лебедева', 'darya.lebedeva@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-03-17'),\n(6, 'Егор Кузнецов', 'egor.kuznetsov@mail.ru', 'Москва', 'ПИН-21', 78, '+7-900-100-11-06', '2002-09-05'),\n(7, 'Жанна Павлова', 'zhanna.pavlova@mail.ru', 'Самара', 'ПИН-22', 88, NULL, '2003-12-11'),\n(8, 'Иван Смирнов', 'ivan.smirnov@mail.ru', 'Санкт-Петербург', 'БИТ-21', 59, '+7-900-100-11-08', '2001-06-28'),\n(9, 'Кира Новикова', 'kira.novikova@mail.ru', 'Казань', 'БИТ-22', 95, NULL, '2004-05-02'),\n(10, 'Лев Медведев', 'lev.medvedev@mail.ru', 'Самара', 'ПИН-22', 70, NULL, '2002-02-14'),\n(11, 'Марк Егоров', 'mark.egorov@mail.ru', 'Тверь', 'ПИН-22', 81, NULL, '2003-10-19'),\n(12, 'Ольга Тихонова', 'olga.tikhonova@mail.ru', 'Москва', 'БИТ-21', 66, '+7-900-100-11-12', '2001-08-23');\n"
+          },
+          "sqlAnswer": "SELECT name,grade FROM students;",
+          "sqlPrompt": "Выведите имя (name) и итоговую оценку (grade) каждого студента."
+        },
+        {
+          "id": "1541",
+          "type": "sql",
+          "content": {
+            "instruction": "# Кто сдал семестр отлично?\n\nРазберёмся, как отбирать строки по условию. В Академии итоговая оценка за семестр хранится в столбце `grade`, а «сдал на 85 и выше» — это условие на значения столбца.\n\n<div style=\"text-align:center\">\n\n![image](https://www.mergeit.ru/uploads/42308a3b92246c9d1523664439f74a9c.png)\n\n</div>\n\n## Схема и данные\n\nТаблица `students` (фрагмент, всего 12 строк):\n\n\n| id  | name           | grade |\n| --- | -------------- | ----- |\n| 1   | Анна Смирнова  | 92    |\n| 3   | Вера Соколова  | 85    |\n| 5   | Дарья Лебедева | 85    |\n| 9   | Кира Новикова  | 95    |\n| ... | ...            | ...   |\n\n\n## Задание\n\nВыведите **имя** и **оценку** студентов, чья оценка **85 или выше**.\n\n## Формат вывода\n\n- 2 столбца: `name`, `grade`;\n- только подходящие строки (порядок строк не важен).\n\n<details>\n<summary>Подсказка</summary>\n\nДля фильтрации строк есть секция `WHERE` после `FROM`. Условие «85 и выше» записывается оператором `>=`, а не `>`.\n\n</details>\n\n",
+            "max_rows": 100,
+            "order_matters": false,
+            "seed_sql": "CREATE TABLE students (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) NOT NULL UNIQUE,\n  city VARCHAR(100) NOT NULL,\n  group_number VARCHAR(10),\n  grade SMALLINT NOT NULL CHECK (grade BETWEEN 0 AND 100),\n  phone VARCHAR(20),\n  birth_date DATE\n);\nINSERT INTO students (id, name, email, city, group_number, grade, phone, birth_date) VALUES\n(1, 'Анна Смирнова', 'anna.smirnova@mail.ru', 'Москва', 'БИТ-21', 92, '+7-900-100-11-01', '2003-04-15'),\n(2, 'Борис Волков', 'boris.volkov@mail.ru', 'Москва', 'БИТ-21', 78, '+7-900-100-11-02', '2002-11-30'),\n(3, 'Вера Соколова', 'vera.sokolova@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-01-22'),\n(4, 'Глеб Орлов', 'gleb.orlov@mail.ru', 'Санкт-Петербург', 'ПИН-21', 64, '+7-900-100-11-04', '2003-07-09'),\n(5, 'Дарья Лебедева', 'darya.lebedeva@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-03-17'),\n(6, 'Егор Кузнецов', 'egor.kuznetsov@mail.ru', 'Москва', 'ПИН-21', 78, '+7-900-100-11-06', '2002-09-05'),\n(7, 'Жанна Павлова', 'zhanna.pavlova@mail.ru', 'Самара', 'ПИН-22', 88, NULL, '2003-12-11'),\n(8, 'Иван Смирнов', 'ivan.smirnov@mail.ru', 'Санкт-Петербург', 'БИТ-21', 59, '+7-900-100-11-08', '2001-06-28'),\n(9, 'Кира Новикова', 'kira.novikova@mail.ru', 'Казань', 'БИТ-22', 95, NULL, '2004-05-02'),\n(10, 'Лев Медведев', 'lev.medvedev@mail.ru', 'Самара', 'ПИН-22', 70, NULL, '2002-02-14'),\n(11, 'Марк Егоров', 'mark.egorov@mail.ru', 'Тверь', 'ПИН-22', 81, NULL, '2003-10-19'),\n(12, 'Ольга Тихонова', 'olga.tikhonova@mail.ru', 'Москва', 'БИТ-21', 66, '+7-900-100-11-12', '2001-08-23');\n"
+          },
+          "sqlAnswer": "SELECT name,grade FROM students WHERE grade>=85;",
+          "sqlPrompt": "Выведите имя и оценку студентов, чья оценка 85 или выше."
+        },
+        {
+          "id": "1565",
+          "type": "series",
+          "content": {
+            "questions": [
+              {
+                "multi": false,
+                "options": [
+                  "Все столбцы всех строк таблицы",
+                  "Только первый столбец",
+                  "Только непустые строки",
+                  "Строки без дубликатов"
+                ],
+                "question": "Что вернёт SELECT * FROM students?"
+              },
+              {
+                "multi": false,
+                "options": [
+                  "SELECT",
+                  "FROM",
+                  "WHERE",
+                  "LIMIT"
+                ],
+                "question": "Какая часть запроса отбирает строки по условию?"
+              },
+              {
+                "multi": false,
+                "options": [
+                  "Ничем",
+                  "Первый возвращает только два столбца",
+                  "Первый быстрее всегда",
+                  "Второй возвращает одну строку"
+                ],
+                "question": "Чем отличается SELECT name, grade от SELECT *?"
+              },
+              {
+                "multi": false,
+                "options": [
+                  "В SELECT",
+                  "В FROM",
+                  "В WHERE",
+                  "В ORDER BY"
+                ],
+                "question": "Где в запросе указывают источник данных?"
+              }
+            ],
+            "threshold": 3
+          },
+          "questions": [
+            {
+              "question": "Что вернёт SELECT * FROM students?",
+              "options": [
+                "Все столбцы всех строк таблицы",
+                "Только первый столбец",
+                "Только непустые строки",
+                "Строки без дубликатов"
+              ],
+              "multi": false,
+              "answers": [
+                "Все столбцы всех строк таблицы"
+              ]
+            },
+            {
+              "question": "Какая часть запроса отбирает строки по условию?",
+              "options": [
+                "SELECT",
+                "FROM",
+                "WHERE",
+                "LIMIT"
+              ],
+              "multi": false,
+              "answers": [
+                "WHERE"
+              ]
+            },
+            {
+              "question": "Чем отличается SELECT name, grade от SELECT *?",
+              "options": [
+                "Ничем",
+                "Первый возвращает только два столбца",
+                "Первый быстрее всегда",
+                "Второй возвращает одну строку"
+              ],
+              "multi": false,
+              "answers": [
+                "Первый возвращает только два столбца"
+              ]
+            },
+            {
+              "question": "Где в запросе указывают источник данных?",
+              "options": [
+                "В SELECT",
+                "В FROM",
+                "В WHERE",
+                "В ORDER BY"
+              ],
+              "multi": false,
+              "answers": [
+                "В FROM"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1542",
+          "type": "sql",
+          "content": {
+            "instruction": "# Топ-3 студентов по оценке\n\nЧасто нужны «лучшие N»: топ продаж, лидеры рейтинга, худшие результаты. В SQL это комбинация сортировки и ограничения числа строк.\n\n<div style=\"text-align:center\">\n\n![image](https://www.mergeit.ru/uploads/050a4a31dc9066b3d71ead64c361277e.png)\n\n</div>\n\n## Схема и данные\n\nТаблица `students` (фрагмент, всего 12 строк):\n\n\n| id  | name          | grade |\n| --- | ------------- | ----- |\n| 1   | Анна Смирнова | 92    |\n| 7   | Жанна Павлова | 88    |\n| 9   | Кира Новикова | 95    |\n| 11  | Марк Егоров   | 81    |\n| ... | ...           | ...   |\n\n\n## Задание\n\nВыведите **имя** и **оценку** трёх лучших студентов — сначала самые высокие оценки.\n\n## Формат вывода\n\n- 2 столбца: `name`, `grade`;\n- ровно 3 строки;\n- **порядок строк важен**: от большей оценки к меньшей; при равных оценках — по имени по алфавиту.\n\n```sql\n-- пример структуры результата (сначала лучшие)\nname           | grade\nКира Новикова  | 95\nАнна Смирнова  | 92\nЖанна Павлова  | 88\n```\n\n<details>\n<summary>Подсказка</summary>\n\nСначала отсортируйте результат (`ORDER BY grade DESC`), затем ограничьте число строк (`LIMIT 3`). Чтобы порядок при равных оценках был предсказуем, добавьте второй столбец сортировки.\n\n</details>\n\n",
+            "max_rows": 100,
+            "order_matters": true,
+            "seed_sql": "CREATE TABLE students (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) NOT NULL UNIQUE,\n  city VARCHAR(100) NOT NULL,\n  group_number VARCHAR(10),\n  grade SMALLINT NOT NULL CHECK (grade BETWEEN 0 AND 100),\n  phone VARCHAR(20),\n  birth_date DATE\n);\nINSERT INTO students (id, name, email, city, group_number, grade, phone, birth_date) VALUES\n(1, 'Анна Смирнова', 'anna.smirnova@mail.ru', 'Москва', 'БИТ-21', 92, '+7-900-100-11-01', '2003-04-15'),\n(2, 'Борис Волков', 'boris.volkov@mail.ru', 'Москва', 'БИТ-21', 78, '+7-900-100-11-02', '2002-11-30'),\n(3, 'Вера Соколова', 'vera.sokolova@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-01-22'),\n(4, 'Глеб Орлов', 'gleb.orlov@mail.ru', 'Санкт-Петербург', 'ПИН-21', 64, '+7-900-100-11-04', '2003-07-09'),\n(5, 'Дарья Лебедева', 'darya.lebedeva@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-03-17'),\n(6, 'Егор Кузнецов', 'egor.kuznetsov@mail.ru', 'Москва', 'ПИН-21', 78, '+7-900-100-11-06', '2002-09-05'),\n(7, 'Жанна Павлова', 'zhanna.pavlova@mail.ru', 'Самара', 'ПИН-22', 88, NULL, '2003-12-11'),\n(8, 'Иван Смирнов', 'ivan.smirnov@mail.ru', 'Санкт-Петербург', 'БИТ-21', 59, '+7-900-100-11-08', '2001-06-28'),\n(9, 'Кира Новикова', 'kira.novikova@mail.ru', 'Казань', 'БИТ-22', 95, NULL, '2004-05-02'),\n(10, 'Лев Медведев', 'lev.medvedev@mail.ru', 'Самара', 'ПИН-22', 70, NULL, '2002-02-14'),\n(11, 'Марк Егоров', 'mark.egorov@mail.ru', 'Тверь', 'ПИН-22', 81, NULL, '2003-10-19'),\n(12, 'Ольга Тихонова', 'olga.tikhonova@mail.ru', 'Москва', 'БИТ-21', 66, '+7-900-100-11-12', '2001-08-23');\n"
+          },
+          "sqlAnswer": "SELECT name,grade FROM students ORDER BY grade DESC,name LIMIT 3;",
+          "sqlPrompt": "Выведите имя и оценку трёх лучших студентов — сначала самые высокие оценки."
+        },
+        {
+          "id": "1543",
+          "type": "sql",
+          "content": {
+            "instruction": "# Уникальные города студентов\n\nИз таблицы `students` можно получить справочник городов — но просто `SELECT city` повторит Москву четыре раза. Нужны **уникальные** значения столбца.\n\n<div style=\"text-align:center\">\n\n![image](https://www.mergeit.ru/uploads/a9eb317eca289265285615e3a060e593.png)\n\n</div>\n\n## Схема и данные\n\nТаблица `students` (фрагмент, всего 12 строк):\n\n\n| id  | name          | city   |\n| --- | ------------- | ------ |\n| 1   | Анна Смирнова | Москва |\n| 2   | Борис Волков  | Москва |\n| 3   | Вера Соколова | Казань |\n| 11  | Марк Егоров   | Тверь  |\n| ... | ...           | ...    |\n\n\n## Задание\n\nВыведите список **уникальных городов**, в которых живут студенты.\n\n## Формат вывода\n\n- 1 столбец с городами, каждый город — ровно один раз (порядок строк не важен).\n\n<details>\n<summary>Подсказка</summary>\n\nКлючевое слово `DISTINCT` сразу после `SELECT` убирает дубликаты строк результата.\n\n</details>\n\n",
+            "max_rows": 100,
+            "order_matters": false,
+            "seed_sql": "CREATE TABLE students (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) NOT NULL UNIQUE,\n  city VARCHAR(100) NOT NULL,\n  group_number VARCHAR(10),\n  grade SMALLINT NOT NULL CHECK (grade BETWEEN 0 AND 100),\n  phone VARCHAR(20),\n  birth_date DATE\n);\nINSERT INTO students (id, name, email, city, group_number, grade, phone, birth_date) VALUES\n(1, 'Анна Смирнова', 'anna.smirnova@mail.ru', 'Москва', 'БИТ-21', 92, '+7-900-100-11-01', '2003-04-15'),\n(2, 'Борис Волков', 'boris.volkov@mail.ru', 'Москва', 'БИТ-21', 78, '+7-900-100-11-02', '2002-11-30'),\n(3, 'Вера Соколова', 'vera.sokolova@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-01-22'),\n(4, 'Глеб Орлов', 'gleb.orlov@mail.ru', 'Санкт-Петербург', 'ПИН-21', 64, '+7-900-100-11-04', '2003-07-09'),\n(5, 'Дарья Лебедева', 'darya.lebedeva@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-03-17'),\n(6, 'Егор Кузнецов', 'egor.kuznetsov@mail.ru', 'Москва', 'ПИН-21', 78, '+7-900-100-11-06', '2002-09-05'),\n(7, 'Жанна Павлова', 'zhanna.pavlova@mail.ru', 'Самара', 'ПИН-22', 88, NULL, '2003-12-11'),\n(8, 'Иван Смирнов', 'ivan.smirnov@mail.ru', 'Санкт-Петербург', 'БИТ-21', 59, '+7-900-100-11-08', '2001-06-28'),\n(9, 'Кира Новикова', 'kira.novikova@mail.ru', 'Казань', 'БИТ-22', 95, NULL, '2004-05-02'),\n(10, 'Лев Медведев', 'lev.medvedev@mail.ru', 'Самара', 'ПИН-22', 70, NULL, '2002-02-14'),\n(11, 'Марк Егоров', 'mark.egorov@mail.ru', 'Тверь', 'ПИН-22', 81, NULL, '2003-10-19'),\n(12, 'Ольга Тихонова', 'olga.tikhonova@mail.ru', 'Москва', 'БИТ-21', 66, '+7-900-100-11-12', '2001-08-23');\n"
+          },
+          "sqlAnswer": "SELECT DISTINCT city FROM students;",
+          "sqlPrompt": "Выведите список уникальных городов, в которых живут студенты."
+        },
+        {
+          "id": "1544",
+          "type": "sql",
+          "content": {
+            "instruction": "# Сколько студентов в Академии?\n\nПерейдём к **агрегатным функциям**: они сворачивают много строк в одно значение — счёт, сумму, среднее, минимум, максимум. Самая простая — подсчёт строк.\n\n<div style=\"text-align:center\">\n\n![image](https://www.mergeit.ru/uploads/f91766bc5ff402821489901d5b149cb0.png)\n\n</div>\n\n## Схема и данные\n\nТаблица `students` — 12 строк (Анна, Борис, Вера, Глеб, Дарья, Егор, Жанна, Иван, Кира, Лев, Марк, Ольга).\n\n## Задание\n\nПосчитайте, **сколько всего студентов** записано в таблицу.\n\n## Формат вывода\n\n- 1 строка, 1 столбец — общее количество.\n\n```sql\n-- пример структуры результата\ncount\n12\n```\n\n<details>\n<summary>Подсказка</summary>\n\nФункция `COUNT(*)` считает все строки таблицы и используется вместо списка столбцов после `SELECT`.\n\n</details>\n\n",
+            "max_rows": 100,
+            "order_matters": false,
+            "seed_sql": "CREATE TABLE students (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) NOT NULL UNIQUE,\n  city VARCHAR(100) NOT NULL,\n  group_number VARCHAR(10),\n  grade SMALLINT NOT NULL CHECK (grade BETWEEN 0 AND 100),\n  phone VARCHAR(20),\n  birth_date DATE\n);\nINSERT INTO students (id, name, email, city, group_number, grade, phone, birth_date) VALUES\n(1, 'Анна Смирнова', 'anna.smirnova@mail.ru', 'Москва', 'БИТ-21', 92, '+7-900-100-11-01', '2003-04-15'),\n(2, 'Борис Волков', 'boris.volkov@mail.ru', 'Москва', 'БИТ-21', 78, '+7-900-100-11-02', '2002-11-30'),\n(3, 'Вера Соколова', 'vera.sokolova@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-01-22'),\n(4, 'Глеб Орлов', 'gleb.orlov@mail.ru', 'Санкт-Петербург', 'ПИН-21', 64, '+7-900-100-11-04', '2003-07-09'),\n(5, 'Дарья Лебедева', 'darya.lebedeva@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-03-17'),\n(6, 'Егор Кузнецов', 'egor.kuznetsov@mail.ru', 'Москва', 'ПИН-21', 78, '+7-900-100-11-06', '2002-09-05'),\n(7, 'Жанна Павлова', 'zhanna.pavlova@mail.ru', 'Самара', 'ПИН-22', 88, NULL, '2003-12-11'),\n(8, 'Иван Смирнов', 'ivan.smirnov@mail.ru', 'Санкт-Петербург', 'БИТ-21', 59, '+7-900-100-11-08', '2001-06-28'),\n(9, 'Кира Новикова', 'kira.novikova@mail.ru', 'Казань', 'БИТ-22', 95, NULL, '2004-05-02'),\n(10, 'Лев Медведев', 'lev.medvedev@mail.ru', 'Самара', 'ПИН-22', 70, NULL, '2002-02-14'),\n(11, 'Марк Егоров', 'mark.egorov@mail.ru', 'Тверь', 'ПИН-22', 81, NULL, '2003-10-19'),\n(12, 'Ольга Тихонова', 'olga.tikhonova@mail.ru', 'Москва', 'БИТ-21', 66, '+7-900-100-11-12', '2001-08-23');\n"
+          },
+          "sqlAnswer": "SELECT COUNT(*) FROM students;",
+          "sqlPrompt": "Посчитайте, сколько всего студентов записано в таблицу."
+        },
+        {
+          "id": "1545",
+          "type": "sql",
+          "content": {
+            "instruction": "# Средняя оценка за семестр\n\nЧтобы понять, как учится группа, чаще всего считают **среднее**. Функция `AVG` работает с числовым столбцом и игнорирует значения `NULL`.\n\n<div style=\"text-align:center\">\n\n![image](https://www.mergeit.ru/uploads/30afa4cc33f80d2b5e4e0f6ee73781be.png)\n\n</div>\n\n## Схема и данные\n\nТаблица `students` (фрагмент, всего 12 строк):\n\n\n| name          | grade |\n| ------------- | ----- |\n| Анна Смирнова | 92    |\n| Борис Волков  | 78    |\n| Вера Соколова | 85    |\n| ...           | ...   |\n\n\n## Задание\n\nПосчитайте **среднюю оценку** всех студентов, округлив результат **до двух знаков** после запятой.\n\n## Формат вывода\n\n- 1 строка, 1 столбец — средняя оценка, округлённая до 2 знаков.\n\n<details>\n<summary>Подсказка</summary>\n\n`AVG(grade)` вернёт длинную дробь. Оберните вызов в `ROUND(..., 2)`, чтобы получить два знака после запятой.\n\n</details>\n\n",
+            "max_rows": 100,
+            "order_matters": false,
+            "seed_sql": "CREATE TABLE students (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) NOT NULL UNIQUE,\n  city VARCHAR(100) NOT NULL,\n  group_number VARCHAR(10),\n  grade SMALLINT NOT NULL CHECK (grade BETWEEN 0 AND 100),\n  phone VARCHAR(20),\n  birth_date DATE\n);\nINSERT INTO students (id, name, email, city, group_number, grade, phone, birth_date) VALUES\n(1, 'Анна Смирнова', 'anna.smirnova@mail.ru', 'Москва', 'БИТ-21', 92, '+7-900-100-11-01', '2003-04-15'),\n(2, 'Борис Волков', 'boris.volkov@mail.ru', 'Москва', 'БИТ-21', 78, '+7-900-100-11-02', '2002-11-30'),\n(3, 'Вера Соколова', 'vera.sokolova@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-01-22'),\n(4, 'Глеб Орлов', 'gleb.orlov@mail.ru', 'Санкт-Петербург', 'ПИН-21', 64, '+7-900-100-11-04', '2003-07-09'),\n(5, 'Дарья Лебедева', 'darya.lebedeva@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-03-17'),\n(6, 'Егор Кузнецов', 'egor.kuznetsov@mail.ru', 'Москва', 'ПИН-21', 78, '+7-900-100-11-06', '2002-09-05'),\n(7, 'Жанна Павлова', 'zhanna.pavlova@mail.ru', 'Самара', 'ПИН-22', 88, NULL, '2003-12-11'),\n(8, 'Иван Смирнов', 'ivan.smirnov@mail.ru', 'Санкт-Петербург', 'БИТ-21', 59, '+7-900-100-11-08', '2001-06-28'),\n(9, 'Кира Новикова', 'kira.novikova@mail.ru', 'Казань', 'БИТ-22', 95, NULL, '2004-05-02'),\n(10, 'Лев Медведев', 'lev.medvedev@mail.ru', 'Самара', 'ПИН-22', 70, NULL, '2002-02-14'),\n(11, 'Марк Егоров', 'mark.egorov@mail.ru', 'Тверь', 'ПИН-22', 81, NULL, '2003-10-19'),\n(12, 'Ольга Тихонова', 'olga.tikhonova@mail.ru', 'Москва', 'БИТ-21', 66, '+7-900-100-11-12', '2001-08-23');\n"
+          },
+          "sqlAnswer": "SELECT ROUND(AVG(grade),2) FROM students;",
+          "sqlPrompt": "Посчитайте среднюю оценку всех студентов, округлив результат до двух знаков после запятой."
+        },
+        {
+          "id": "1546",
+          "type": "sql",
+          "content": {
+            "instruction": "# Лучшая и худшая оценки\n\nМинимум и максимум — крайние значения столбца. Две функции можно запросить **одним** запросом: агрегаты спокойно живут в списке столбцов рядом друг с другом.\n\n<div style=\"text-align:center\">\n\n![image](https://www.mergeit.ru/uploads/d8ac57f2ffff5aa9833c8d4ce8666a12.png)\n\n</div>\n\n## Схема и данные\n\nТаблица `students` (фрагмент, всего 12 строк):\n\n\n| name          | grade |\n| ------------- | ----- |\n| Кира Новикова | 95    |\n| Иван Смирнов  | 59    |\n| ...           | ...   |\n\n\n## Задание\n\nНайдите **максимальную** и **минимальную** оценку среди всех студентов.\n\n## Формат вывода\n\n- 1 строка, 2 столбца: максимальная и минимальная оценка (порядок столбцов не важен).\n\n```sql\n-- пример структуры результата\nmax_grade | min_grade\n95        | 59\n```\n\n<details>\n<summary>Подсказка</summary>\n\n`MAX(grade)` и `MIN(grade)` можно перечислить через запятую после `SELECT`. Дайте столбцам понятные имена через `AS`.\n\n</details>\n\n",
+            "max_rows": 100,
+            "order_matters": false,
+            "seed_sql": "CREATE TABLE students (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) NOT NULL UNIQUE,\n  city VARCHAR(100) NOT NULL,\n  group_number VARCHAR(10),\n  grade SMALLINT NOT NULL CHECK (grade BETWEEN 0 AND 100),\n  phone VARCHAR(20),\n  birth_date DATE\n);\nINSERT INTO students (id, name, email, city, group_number, grade, phone, birth_date) VALUES\n(1, 'Анна Смирнова', 'anna.smirnova@mail.ru', 'Москва', 'БИТ-21', 92, '+7-900-100-11-01', '2003-04-15'),\n(2, 'Борис Волков', 'boris.volkov@mail.ru', 'Москва', 'БИТ-21', 78, '+7-900-100-11-02', '2002-11-30'),\n(3, 'Вера Соколова', 'vera.sokolova@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-01-22'),\n(4, 'Глеб Орлов', 'gleb.orlov@mail.ru', 'Санкт-Петербург', 'ПИН-21', 64, '+7-900-100-11-04', '2003-07-09'),\n(5, 'Дарья Лебедева', 'darya.lebedeva@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-03-17'),\n(6, 'Егор Кузнецов', 'egor.kuznetsov@mail.ru', 'Москва', 'ПИН-21', 78, '+7-900-100-11-06', '2002-09-05'),\n(7, 'Жанна Павлова', 'zhanna.pavlova@mail.ru', 'Самара', 'ПИН-22', 88, NULL, '2003-12-11'),\n(8, 'Иван Смирнов', 'ivan.smirnov@mail.ru', 'Санкт-Петербург', 'БИТ-21', 59, '+7-900-100-11-08', '2001-06-28'),\n(9, 'Кира Новикова', 'kira.novikova@mail.ru', 'Казань', 'БИТ-22', 95, NULL, '2004-05-02'),\n(10, 'Лев Медведев', 'lev.medvedev@mail.ru', 'Самара', 'ПИН-22', 70, NULL, '2002-02-14'),\n(11, 'Марк Егоров', 'mark.egorov@mail.ru', 'Тверь', 'ПИН-22', 81, NULL, '2003-10-19'),\n(12, 'Ольга Тихонова', 'olga.tikhonova@mail.ru', 'Москва', 'БИТ-21', 66, '+7-900-100-11-12', '2001-08-23');\n"
+          },
+          "sqlAnswer": "SELECT MAX(grade) AS max_grade, MIN(grade) AS min_grade FROM students;",
+          "sqlPrompt": "Найдите максимальную и минимальную оценку среди всех студентов."
+        },
+        {
+          "id": "1567",
+          "type": "series",
+          "content": {
+            "questions": [
+              {
+                "multi": false,
+                "options": [
+                  "Нет разницы",
+                  "COUNT(*) считает все строки, COUNT(phone) - непустые значения",
+                  "COUNT(phone) быстрее",
+                  "COUNT(*) считает столбцы"
+                ],
+                "question": "COUNT(*) и COUNT(phone) - в чём разница?"
+              },
+              {
+                "multi": false,
+                "options": [
+                  "TRUE для пустых",
+                  "FALSE",
+                  "NULL - не TRUE и не FALSE",
+                  "Ошибке"
+                ],
+                "question": "Чему равно сравнение phone = NULL?"
+              },
+              {
+                "multi": false,
+                "options": [
+                  "SUM",
+                  "AVG",
+                  "MEDIAN",
+                  "MEAN"
+                ],
+                "question": "Какая функция считает среднее значение?"
+              },
+              {
+                "multi": false,
+                "options": [
+                  "Да, считает только непустые",
+                  "Нет, считает их нулями",
+                  "Да, и падает с ошибкой",
+                  "Нет разницы"
+                ],
+                "question": "Пропускает ли AVG значения NULL?"
+              }
+            ],
+            "threshold": 3
+          },
+          "questions": [
+            {
+              "question": "COUNT(*) и COUNT(phone) - в чём разница?",
+              "options": [
+                "Нет разницы",
+                "COUNT(*) считает все строки, COUNT(phone) - непустые значения",
+                "COUNT(phone) быстрее",
+                "COUNT(*) считает столбцы"
+              ],
+              "multi": false,
+              "answers": [
+                "COUNT(*) считает все строки, COUNT(phone) - непустые значения"
+              ]
+            },
+            {
+              "question": "Чему равно сравнение phone = NULL?",
+              "options": [
+                "TRUE для пустых",
+                "FALSE",
+                "NULL - не TRUE и не FALSE",
+                "Ошибке"
+              ],
+              "multi": false,
+              "answers": [
+                "NULL - не TRUE и не FALSE"
+              ]
+            },
+            {
+              "question": "Какая функция считает среднее значение?",
+              "options": [
+                "SUM",
+                "AVG",
+                "MEDIAN",
+                "MEAN"
+              ],
+              "multi": false,
+              "answers": [
+                "AVG"
+              ]
+            },
+            {
+              "question": "Пропускает ли AVG значения NULL?",
+              "options": [
+                "Да, считает только непустые",
+                "Нет, считает их нулями",
+                "Да, и падает с ошибкой",
+                "Нет разницы"
+              ],
+              "multi": false,
+              "answers": [
+                "Да, считает только непустые"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1547",
+          "type": "sql",
+          "content": {
+            "instruction": "# Студенты по городам\n\nАгрегаты раскрываются в связке с **группировкой**: вместо одного значения на всю таблицу мы получаем значение для каждой группы строк. Например, сколько студентов учится в каждом городе.\n\n<div style=\"text-align:center\">\n\n![image](https://www.mergeit.ru/uploads/b21ad074f4fc280c127d123128997b82.png)\n\n</div>\n\n## Схема и данные\n\nТаблица `students` (фрагмент, всего 12 строк):\n\n\n| name          | city   |\n| ------------- | ------ |\n| Анна Смирнова | Москва |\n| Борис Волков  | Москва |\n| Вера Соколова | Казань |\n| ...           | ...    |\n\n\nВсего 12 студентов из 5 городов.\n\n## Задание\n\nПосчитайте, **сколько студентов в каждом городе**. Выведите город и количество.\n\n## Формат вывода\n\n- 2 столбца: город и количество студентов в нём;\n- **порядок строк важен**: сначала города с большим количеством; при равенстве количества — города по алфавиту.\n\n```sql\n-- пример структуры результата\ncity      | cnt\nМосква    | 4\nКазань    | 3\n```\n\n<details>\n<summary>Подсказка</summary>\n\nСекция `GROUP BY city` объединяет строки с одинаковым городом, а `COUNT(*)` считает размер каждой группы. Сортировка результата — `ORDER BY cnt DESC`, а детерминированный порядок при равных значениях даёт второй столбец в `ORDER BY`.\n\n</details>\n\n",
+            "max_rows": 100,
+            "order_matters": true,
+            "seed_sql": "CREATE TABLE students (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) NOT NULL UNIQUE,\n  city VARCHAR(100) NOT NULL,\n  group_number VARCHAR(10),\n  grade SMALLINT NOT NULL CHECK (grade BETWEEN 0 AND 100),\n  phone VARCHAR(20),\n  birth_date DATE\n);\nINSERT INTO students (id, name, email, city, group_number, grade, phone, birth_date) VALUES\n(1, 'Анна Смирнова', 'anna.smirnova@mail.ru', 'Москва', 'БИТ-21', 92, '+7-900-100-11-01', '2003-04-15'),\n(2, 'Борис Волков', 'boris.volkov@mail.ru', 'Москва', 'БИТ-21', 78, '+7-900-100-11-02', '2002-11-30'),\n(3, 'Вера Соколова', 'vera.sokolova@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-01-22'),\n(4, 'Глеб Орлов', 'gleb.orlov@mail.ru', 'Санкт-Петербург', 'ПИН-21', 64, '+7-900-100-11-04', '2003-07-09'),\n(5, 'Дарья Лебедева', 'darya.lebedeva@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-03-17'),\n(6, 'Егор Кузнецов', 'egor.kuznetsov@mail.ru', 'Москва', 'ПИН-21', 78, '+7-900-100-11-06', '2002-09-05'),\n(7, 'Жанна Павлова', 'zhanna.pavlova@mail.ru', 'Самара', 'ПИН-22', 88, NULL, '2003-12-11'),\n(8, 'Иван Смирнов', 'ivan.smirnov@mail.ru', 'Санкт-Петербург', 'БИТ-21', 59, '+7-900-100-11-08', '2001-06-28'),\n(9, 'Кира Новикова', 'kira.novikova@mail.ru', 'Казань', 'БИТ-22', 95, NULL, '2004-05-02'),\n(10, 'Лев Медведев', 'lev.medvedev@mail.ru', 'Самара', 'ПИН-22', 70, NULL, '2002-02-14'),\n(11, 'Марк Егоров', 'mark.egorov@mail.ru', 'Тверь', 'ПИН-22', 81, NULL, '2003-10-19'),\n(12, 'Ольга Тихонова', 'olga.tikhonova@mail.ru', 'Москва', 'БИТ-21', 66, '+7-900-100-11-12', '2001-08-23');\n"
+          },
+          "sqlAnswer": "SELECT city,COUNT(*) AS cnt FROM students GROUP BY city ORDER BY cnt DESC,city;",
+          "sqlPrompt": "Посчитайте, сколько студентов в каждом городе. Выведите город и количество."
+        },
+        {
+          "id": "1548",
+          "type": "sql",
+          "content": {
+            "instruction": "# Города с крупными группами\n\nЧто если нужны не все города, а только «крупные» — где учится больше трёх студентов? `WHERE` тут не поможет: он фильтрует строки **до** группировки. Для условий на результат агрегата есть `HAVING`.\n\n<div style=\"text-align:center\">\n\n![image](https://www.mergeit.ru/uploads/4a4096fca8fc22117aebb0da8d0c891d.png)\n\n</div>\n\n## Схема и данные\n\nТаблица `students` (фрагмент, всего 12 строк, 5 городов):\n\n\n| name           | city   |\n| -------------- | ------ |\n| Анна Смирнова  | Москва |\n| Ольга Тихонова | Москва |\n| Вера Соколова  | Казань |\n| ...            | ...    |\n\n\n## Задание\n\nВыведите города, в которых учится **больше трёх** студентов.\n\n## Формат вывода\n\n- 1 столбец — названия подходящих городов (порядок строк не важен).\n\n<details>\n<summary>Подсказка</summary>\n\nСгруппируйте по городу, посчитайте `COUNT(*)`, а затем отфильтруйте группы секцией `HAVING COUNT(*) > 3` — она применяется после группировки.\n\n</details>\n\n",
+            "max_rows": 100,
+            "order_matters": false,
+            "seed_sql": "CREATE TABLE students (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) NOT NULL UNIQUE,\n  city VARCHAR(100) NOT NULL,\n  group_number VARCHAR(10),\n  grade SMALLINT NOT NULL CHECK (grade BETWEEN 0 AND 100),\n  phone VARCHAR(20),\n  birth_date DATE\n);\nINSERT INTO students (id, name, email, city, group_number, grade, phone, birth_date) VALUES\n(1, 'Анна Смирнова', 'anna.smirnova@mail.ru', 'Москва', 'БИТ-21', 92, '+7-900-100-11-01', '2003-04-15'),\n(2, 'Борис Волков', 'boris.volkov@mail.ru', 'Москва', 'БИТ-21', 78, '+7-900-100-11-02', '2002-11-30'),\n(3, 'Вера Соколова', 'vera.sokolova@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-01-22'),\n(4, 'Глеб Орлов', 'gleb.orlov@mail.ru', 'Санкт-Петербург', 'ПИН-21', 64, '+7-900-100-11-04', '2003-07-09'),\n(5, 'Дарья Лебедева', 'darya.lebedeva@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-03-17'),\n(6, 'Егор Кузнецов', 'egor.kuznetsov@mail.ru', 'Москва', 'ПИН-21', 78, '+7-900-100-11-06', '2002-09-05'),\n(7, 'Жанна Павлова', 'zhanna.pavlova@mail.ru', 'Самара', 'ПИН-22', 88, NULL, '2003-12-11'),\n(8, 'Иван Смирнов', 'ivan.smirnov@mail.ru', 'Санкт-Петербург', 'БИТ-21', 59, '+7-900-100-11-08', '2001-06-28'),\n(9, 'Кира Новикова', 'kira.novikova@mail.ru', 'Казань', 'БИТ-22', 95, NULL, '2004-05-02'),\n(10, 'Лев Медведев', 'lev.medvedev@mail.ru', 'Самара', 'ПИН-22', 70, NULL, '2002-02-14'),\n(11, 'Марк Егоров', 'mark.egorov@mail.ru', 'Тверь', 'ПИН-22', 81, NULL, '2003-10-19'),\n(12, 'Ольга Тихонова', 'olga.tikhonova@mail.ru', 'Москва', 'БИТ-21', 66, '+7-900-100-11-12', '2001-08-23');\n"
+          },
+          "sqlAnswer": "SELECT city FROM students GROUP BY city HAVING COUNT(*)>3;",
+          "sqlPrompt": "Выведите города, в которых учится больше трёх студентов."
+        },
+        {
+          "id": "1568",
+          "type": "series",
+          "content": {
+            "questions": [
+              {
+                "multi": false,
+                "options": [
+                  "12 - по числу студентов",
+                  "5 - по числу городов",
+                  "1",
+                  "Зависит от SELECT"
+                ],
+                "question": "Сколько строк результата вернёт GROUP BY city при 5 городах?"
+              },
+              {
+                "multi": false,
+                "options": [
+                  "В WHERE",
+                  "В HAVING после GROUP BY",
+                  "В ORDER BY",
+                  "В LIMIT"
+                ],
+                "question": "Где фильтруют группы по агрегату (HAVING COUNT(*) > 3)?"
+              },
+              {
+                "multi": false,
+                "options": [
+                  "city",
+                  "COUNT(*)",
+                  "city и grade",
+                  "Ничего"
+                ],
+                "question": "Столбец city, COUNT(*) - что обязано быть в GROUP BY?"
+              },
+              {
+                "multi": false,
+                "options": [
+                  "ORDER BY cnt",
+                  "ORDER BY cnt DESC",
+                  "GROUP BY cnt DESC",
+                  "SORT BY cnt"
+                ],
+                "question": "Как сортировать по убыванию количества?"
+              }
+            ],
+            "threshold": 3
+          },
+          "questions": [
+            {
+              "question": "Сколько строк результата вернёт GROUP BY city при 5 городах?",
+              "options": [
+                "12 - по числу студентов",
+                "5 - по числу городов",
+                "1",
+                "Зависит от SELECT"
+              ],
+              "multi": false,
+              "answers": [
+                "5 - по числу городов"
+              ]
+            },
+            {
+              "question": "Где фильтруют группы по агрегату (HAVING COUNT(*) > 3)?",
+              "options": [
+                "В WHERE",
+                "В HAVING после GROUP BY",
+                "В ORDER BY",
+                "В LIMIT"
+              ],
+              "multi": false,
+              "answers": [
+                "В HAVING после GROUP BY"
+              ]
+            },
+            {
+              "question": "Столбец city, COUNT(*) - что обязано быть в GROUP BY?",
+              "options": [
+                "city",
+                "COUNT(*)",
+                "city и grade",
+                "Ничего"
+              ],
+              "multi": false,
+              "answers": [
+                "city"
+              ]
+            },
+            {
+              "question": "Как сортировать по убыванию количества?",
+              "options": [
+                "ORDER BY cnt",
+                "ORDER BY cnt DESC",
+                "GROUP BY cnt DESC",
+                "SORT BY cnt"
+              ],
+              "multi": false,
+              "answers": [
+                "ORDER BY cnt DESC"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1549",
+          "type": "sql",
+          "content": {
+            "instruction": "# Имена студентов и их курсы\n\n<div style=\"text-align:center\">\n\n![image](https://www.mergeit.ru/uploads/312149c893e0beea253b7e69e68e3df2.png)\n\n</div>\n\nДанные Академии разложены по трём таблицам: `students`, `courses` и `enrollments` (записи на курсы). Запись связывает студента и курс, поэтому «имя + название курса» можно получить только **соединением таблиц**.\n\n## Схема и данные\n\n\n| Таблица       | Столбцы                                                         |\n| ------------- | --------------------------------------------------------------- |\n| `students`    | id, name, email, city, group\\_number, grade, phone, birth\\_date |\n| `courses`     | id, title, teacher\\_id, category, price, published              |\n| `enrollments` | id, student\\_id, course\\_id, enrolled\\_at, status               |\n\n\nФрагмент `enrollments` (всего 16 записей):\n\n\n| id  | student\\_id | course\\_id | status |\n| --- | ----------- | ---------- | ------ |\n| 1   | 1           | 1          | done   |\n| 2   | 1           | 3          | active |\n| 3   | 2           | 1          | active |\n| ... | ...         | ...        | ...    |\n\n\n## Задание\n\nСоедините три таблицы и выведите **имя студента** и **название курса** для каждой записи на курс (только реально записанные пары).\n\n## Формат вывода\n\n- 2 столбца: имя студента и название курса;\n- по одной строке на каждую запись из `enrollments` (порядок строк не важен).\n\n<details>\n<summary>Подсказка</summary>\n\nКлассический маршрут: `students s JOIN enrollments e ON e.student_id = s.id JOIN courses c ON c.id = e.course_id`. Соединение по равенству ключей (`JOIN`, он же `INNER JOIN`) оставляет только совпавшие пары.\n\n</details>\n\n",
+            "max_rows": 100,
+            "order_matters": false,
+            "seed_sql": "CREATE TABLE students (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) NOT NULL UNIQUE,\n  city VARCHAR(100) NOT NULL,\n  group_number VARCHAR(10),\n  grade SMALLINT NOT NULL CHECK (grade BETWEEN 0 AND 100),\n  phone VARCHAR(20),\n  birth_date DATE\n);\nCREATE TABLE teachers (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) NOT NULL UNIQUE,\n  department VARCHAR(100) NOT NULL\n);\nCREATE TABLE courses (\n  id SERIAL PRIMARY KEY,\n  title VARCHAR(200) NOT NULL,\n  teacher_id INT NOT NULL REFERENCES teachers(id),\n  category VARCHAR(50) NOT NULL CHECK (category IN ('Данные','Разработка','Тестирование')),\n  price NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (price >= 0),\n  published BOOLEAN NOT NULL DEFAULT FALSE\n);\nCREATE TABLE enrollments (\n  id SERIAL PRIMARY KEY,\n  student_id INT NOT NULL REFERENCES students(id) ON DELETE CASCADE,\n  course_id INT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,\n  enrolled_at DATE NOT NULL,\n  status VARCHAR(20) NOT NULL DEFAULT 'active' CHECK (status IN ('active','done','dropped')),\n  UNIQUE (student_id, course_id)\n);\nCREATE TABLE grades (\n  id SERIAL PRIMARY KEY,\n  student_id INT NOT NULL REFERENCES students(id) ON DELETE CASCADE,\n  course_id INT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,\n  points SMALLINT NOT NULL CHECK (points BETWEEN 0 AND 100),\n  graded_at TIMESTAMP NOT NULL,\n  comment TEXT\n);\nCREATE INDEX idx_enrollments_course ON enrollments(course_id);\nCREATE INDEX idx_grades_student ON grades(student_id);\nINSERT INTO students (id, name, email, city, group_number, grade, phone, birth_date) VALUES\n(1, 'Анна Смирнова', 'anna.smirnova@mail.ru', 'Москва', 'БИТ-21', 92, '+7-900-100-11-01', '2003-04-15'),\n(2, 'Борис Волков', 'boris.volkov@mail.ru', 'Москва', 'БИТ-21', 78, '+7-900-100-11-02', '2002-11-30'),\n(3, 'Вера Соколова', 'vera.sokolova@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-01-22'),\n(4, 'Глеб Орлов', 'gleb.orlov@mail.ru', 'Санкт-Петербург', 'ПИН-21', 64, '+7-900-100-11-04', '2003-07-09'),\n(5, 'Дарья Лебедева', 'darya.lebedeva@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-03-17'),\n(6, 'Егор Кузнецов', 'egor.kuznetsov@mail.ru', 'Москва', 'ПИН-21', 78, '+7-900-100-11-06', '2002-09-05'),\n(7, 'Жанна Павлова', 'zhanna.pavlova@mail.ru', 'Самара', 'ПИН-22', 88, NULL, '2003-12-11'),\n(8, 'Иван Смирнов', 'ivan.smirnov@mail.ru', 'Санкт-Петербург', 'БИТ-21', 59, '+7-900-100-11-08', '2001-06-28'),\n(9, 'Кира Новикова', 'kira.novikova@mail.ru', 'Казань', 'БИТ-22', 95, NULL, '2004-05-02'),\n(10, 'Лев Медведев', 'lev.medvedev@mail.ru', 'Самара', 'ПИН-22', 70, NULL, '2002-02-14'),\n(11, 'Марк Егоров', 'mark.egorov@mail.ru', 'Тверь', 'ПИН-22', 81, NULL, '2003-10-19'),\n(12, 'Ольга Тихонова', 'olga.tikhonova@mail.ru', 'Москва', 'БИТ-21', 66, '+7-900-100-11-12', '2001-08-23');\nINSERT INTO teachers (id, name, email, department) VALUES\n(1, 'Ирина Петрова', 'i.petrova@academy.example', 'Кафедра БД'),\n(2, 'Олег Ким', 'o.kim@academy.example', 'Кафедра ПО'),\n(3, 'Светлана Ямпольская', 's.yampolskaya@academy.example', 'Кафедра ИС');\nINSERT INTO courses (id, title, teacher_id, category, price, published) VALUES\n(1, 'SQL для аналитиков', 1, 'Данные', 4900, TRUE),\n(2, 'Проектирование БД', 1, 'Данные', 5200, TRUE),\n(3, 'Python-разработка', 2, 'Разработка', 6100, TRUE),\n(4, 'Java: старт', 2, 'Разработка', 5800, TRUE),\n(5, 'Тестирование ПО', 3, 'Тестирование', 3900, TRUE),\n(6, 'История ИТ', 3, 'Тестирование', 0, FALSE);\nINSERT INTO enrollments (id, student_id, course_id, enrolled_at, status) VALUES\n(1, 1, 1, '2026-02-10', 'done'),\n(2, 1, 3, '2026-03-01', 'active'),\n(3, 2, 1, '2026-02-10', 'active'),\n(4, 3, 1, '2026-02-12', 'done'),\n(5, 3, 2, '2026-03-15', 'active'),\n(6, 4, 3, '2026-03-01', 'dropped'),\n(7, 5, 1, '2026-02-12', 'done'),\n(8, 5, 2, '2026-03-15', 'active'),\n(9, 6, 4, '2026-03-20', 'active'),\n(10, 7, 5, '2026-04-01', 'active'),\n(11, 8, 1, '2026-02-14', 'active'),\n(12, 9, 1, '2026-02-14', 'done'),\n(13, 9, 2, '2026-03-15', 'active'),\n(14, 10, 4, '2026-03-20', 'active'),\n(15, 11, 5, '2026-04-01', 'active'),\n(16, 6, 3, '2026-04-05', 'active');\nINSERT INTO grades (id, student_id, course_id, points, graded_at, comment) VALUES\n(1, 1, 1, 95, '2026-05-20 12:00', 'Отличный отчёт по SELECT'),\n(2, 2, 1, 78, '2026-05-20 12:10', NULL),\n(3, 3, 1, 85, '2026-05-20 12:20', 'Хорошая работа'),\n(4, 5, 1, 91, '2026-05-20 12:30', NULL),\n(5, 8, 1, 62, '2026-05-20 12:40', 'Есть пробелы'),\n(6, 9, 1, 95, '2026-05-20 12:50', 'Топ'),\n(7, 3, 2, 85, '2026-06-01 13:00', NULL),\n(8, 5, 2, 88, '2026-06-01 13:10', 'Аккуратная схема'),\n(9, 9, 2, 90, '2026-06-01 13:20', NULL),\n(10, 1, 3, 84, '2026-06-05 10:00', NULL),\n(11, 4, 3, 55, '2026-06-05 10:10', 'Курс не закончен'),\n(12, 6, 4, 72, '2026-06-07 11:00', NULL),\n(13, 10, 4, 68, '2026-06-07 11:10', 'Средне'),\n(14, 7, 5, 88, '2026-06-10 15:00', NULL),\n(15, 11, 5, 74, '2026-06-10 15:10', NULL),\n(16, 2, 1, 80, '2026-06-12 09:00', 'Пересдача');\n"
+          },
+          "sqlAnswer": "SELECT s.name,c.title FROM students s JOIN enrollments e ON s.id=e.student_id JOIN courses c ON c.id=e.course_id;",
+          "sqlPrompt": "Соедините три таблицы и выведите имя студента и название курса для каждой записи на курс (только реально записанные пары)."
+        },
+        {
+          "id": "1550",
+          "type": "sql",
+          "content": {
+            "instruction": "# Все студенты, даже без курсов\n\n`INNER JOIN` теряет тех, у кого нет записей на курсы. Для отчёта «кто где учится» важно увидеть и таких студентов — с пустыми полями курса. Для этого существует `LEFT JOIN`.\n\n<div style=\"text-align:center\">\n\n![image](https://www.mergeit.ru/uploads/592aa1d762e35b46a365c31f565148c3.png)\n\n</div>\n\n## Схема и данные\n\n\n| Таблица       | Столбцы                                            |\n| ------------- | -------------------------------------------------- |\n| `students`    | id, name, city, group\\_number, grade, ...          |\n| `enrollments` | id, student\\_id, course\\_id, enrolled\\_at, status  |\n| `courses`     | id, title, teacher\\_id, category, price, published |\n\n\nВ `students` 12 строк, в `enrollments` — 16 записей; **Ольга Тихонова** ни на один курс не записана.\n\n## Задание\n\nВыведите **всех студентов** и названия их курсов. Студенты без записей должны попасть в результат с пустым (NULL) названием курса.\n\n## Формат вывода\n\n- 2 столбца: имя студента и название курса;\n- все студенты (у незаписанных название курса — NULL); студент с несколькими записями даёт несколько строк (порядок строк не важен).\n\n<details>\n<summary>Подсказка</summary>\n\n`LEFT JOIN` сохраняет все строки левой таблицы и дополняет их совпадениями правой; где пары нет — будут NULL. Постройте цепочку от `students` через `enrollments` к `courses`, оба соединения — `LEFT JOIN`.\n\n</details>\n\n",
+            "max_rows": 100,
+            "order_matters": false,
+            "seed_sql": "CREATE TABLE students (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) NOT NULL UNIQUE,\n  city VARCHAR(100) NOT NULL,\n  group_number VARCHAR(10),\n  grade SMALLINT NOT NULL CHECK (grade BETWEEN 0 AND 100),\n  phone VARCHAR(20),\n  birth_date DATE\n);\nCREATE TABLE teachers (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) NOT NULL UNIQUE,\n  department VARCHAR(100) NOT NULL\n);\nCREATE TABLE courses (\n  id SERIAL PRIMARY KEY,\n  title VARCHAR(200) NOT NULL,\n  teacher_id INT NOT NULL REFERENCES teachers(id),\n  category VARCHAR(50) NOT NULL CHECK (category IN ('Данные','Разработка','Тестирование')),\n  price NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (price >= 0),\n  published BOOLEAN NOT NULL DEFAULT FALSE\n);\nCREATE TABLE enrollments (\n  id SERIAL PRIMARY KEY,\n  student_id INT NOT NULL REFERENCES students(id) ON DELETE CASCADE,\n  course_id INT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,\n  enrolled_at DATE NOT NULL,\n  status VARCHAR(20) NOT NULL DEFAULT 'active' CHECK (status IN ('active','done','dropped')),\n  UNIQUE (student_id, course_id)\n);\nCREATE TABLE grades (\n  id SERIAL PRIMARY KEY,\n  student_id INT NOT NULL REFERENCES students(id) ON DELETE CASCADE,\n  course_id INT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,\n  points SMALLINT NOT NULL CHECK (points BETWEEN 0 AND 100),\n  graded_at TIMESTAMP NOT NULL,\n  comment TEXT\n);\nCREATE INDEX idx_enrollments_course ON enrollments(course_id);\nCREATE INDEX idx_grades_student ON grades(student_id);\nINSERT INTO students (id, name, email, city, group_number, grade, phone, birth_date) VALUES\n(1, 'Анна Смирнова', 'anna.smirnova@mail.ru', 'Москва', 'БИТ-21', 92, '+7-900-100-11-01', '2003-04-15'),\n(2, 'Борис Волков', 'boris.volkov@mail.ru', 'Москва', 'БИТ-21', 78, '+7-900-100-11-02', '2002-11-30'),\n(3, 'Вера Соколова', 'vera.sokolova@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-01-22'),\n(4, 'Глеб Орлов', 'gleb.orlov@mail.ru', 'Санкт-Петербург', 'ПИН-21', 64, '+7-900-100-11-04', '2003-07-09'),\n(5, 'Дарья Лебедева', 'darya.lebedeva@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-03-17'),\n(6, 'Егор Кузнецов', 'egor.kuznetsov@mail.ru', 'Москва', 'ПИН-21', 78, '+7-900-100-11-06', '2002-09-05'),\n(7, 'Жанна Павлова', 'zhanna.pavlova@mail.ru', 'Самара', 'ПИН-22', 88, NULL, '2003-12-11'),\n(8, 'Иван Смирнов', 'ivan.smirnov@mail.ru', 'Санкт-Петербург', 'БИТ-21', 59, '+7-900-100-11-08', '2001-06-28'),\n(9, 'Кира Новикова', 'kira.novikova@mail.ru', 'Казань', 'БИТ-22', 95, NULL, '2004-05-02'),\n(10, 'Лев Медведев', 'lev.medvedev@mail.ru', 'Самара', 'ПИН-22', 70, NULL, '2002-02-14'),\n(11, 'Марк Егоров', 'mark.egorov@mail.ru', 'Тверь', 'ПИН-22', 81, NULL, '2003-10-19'),\n(12, 'Ольга Тихонова', 'olga.tikhonova@mail.ru', 'Москва', 'БИТ-21', 66, '+7-900-100-11-12', '2001-08-23');\nINSERT INTO teachers (id, name, email, department) VALUES\n(1, 'Ирина Петрова', 'i.petrova@academy.example', 'Кафедра БД'),\n(2, 'Олег Ким', 'o.kim@academy.example', 'Кафедра ПО'),\n(3, 'Светлана Ямпольская', 's.yampolskaya@academy.example', 'Кафедра ИС');\nINSERT INTO courses (id, title, teacher_id, category, price, published) VALUES\n(1, 'SQL для аналитиков', 1, 'Данные', 4900, TRUE),\n(2, 'Проектирование БД', 1, 'Данные', 5200, TRUE),\n(3, 'Python-разработка', 2, 'Разработка', 6100, TRUE),\n(4, 'Java: старт', 2, 'Разработка', 5800, TRUE),\n(5, 'Тестирование ПО', 3, 'Тестирование', 3900, TRUE),\n(6, 'История ИТ', 3, 'Тестирование', 0, FALSE);\nINSERT INTO enrollments (id, student_id, course_id, enrolled_at, status) VALUES\n(1, 1, 1, '2026-02-10', 'done'),\n(2, 1, 3, '2026-03-01', 'active'),\n(3, 2, 1, '2026-02-10', 'active'),\n(4, 3, 1, '2026-02-12', 'done'),\n(5, 3, 2, '2026-03-15', 'active'),\n(6, 4, 3, '2026-03-01', 'dropped'),\n(7, 5, 1, '2026-02-12', 'done'),\n(8, 5, 2, '2026-03-15', 'active'),\n(9, 6, 4, '2026-03-20', 'active'),\n(10, 7, 5, '2026-04-01', 'active'),\n(11, 8, 1, '2026-02-14', 'active'),\n(12, 9, 1, '2026-02-14', 'done'),\n(13, 9, 2, '2026-03-15', 'active'),\n(14, 10, 4, '2026-03-20', 'active'),\n(15, 11, 5, '2026-04-01', 'active'),\n(16, 6, 3, '2026-04-05', 'active');\nINSERT INTO grades (id, student_id, course_id, points, graded_at, comment) VALUES\n(1, 1, 1, 95, '2026-05-20 12:00', 'Отличный отчёт по SELECT'),\n(2, 2, 1, 78, '2026-05-20 12:10', NULL),\n(3, 3, 1, 85, '2026-05-20 12:20', 'Хорошая работа'),\n(4, 5, 1, 91, '2026-05-20 12:30', NULL),\n(5, 8, 1, 62, '2026-05-20 12:40', 'Есть пробелы'),\n(6, 9, 1, 95, '2026-05-20 12:50', 'Топ'),\n(7, 3, 2, 85, '2026-06-01 13:00', NULL),\n(8, 5, 2, 88, '2026-06-01 13:10', 'Аккуратная схема'),\n(9, 9, 2, 90, '2026-06-01 13:20', NULL),\n(10, 1, 3, 84, '2026-06-05 10:00', NULL),\n(11, 4, 3, 55, '2026-06-05 10:10', 'Курс не закончен'),\n(12, 6, 4, 72, '2026-06-07 11:00', NULL),\n(13, 10, 4, 68, '2026-06-07 11:10', 'Средне'),\n(14, 7, 5, 88, '2026-06-10 15:00', NULL),\n(15, 11, 5, 74, '2026-06-10 15:10', NULL),\n(16, 2, 1, 80, '2026-06-12 09:00', 'Пересдача');\n"
+          },
+          "sqlAnswer": "SELECT s.name,c.title FROM students s LEFT JOIN enrollments e ON s.id=e.student_id LEFT JOIN courses c ON c.id=e.course_id;",
+          "sqlPrompt": "Выведите всех студентов и названия их курсов. Студенты без записей должны попасть в результат с пустым (NULL) названием курса."
+        },
+        {
+          "id": "1560",
+          "type": "sql",
+          "content": {
+            "instruction": "# Сколько записей у каждого курса?\n\nОтчёт «популярность курсов» строится по таблице записей. Важный нюанс: курс вообще без записей должен остаться в отчёте с нулём — значит, соединение строится от `courses` через `LEFT JOIN`.\n\n<div style=\"text-align:center\">\n\n![image](https://www.mergeit.ru/uploads/bcc5a8fcdead0fd57063c93bbf5baa3f.png)\n\n</div>\n\n## Схема и данные\n\n\n| Таблица       | Столбцы                                            |\n| ------------- | -------------------------------------------------- |\n| `courses`     | id, title, teacher\\_id, category, price, published |\n| `enrollments` | id, student\\_id, course\\_id, enrolled\\_at, status  |\n\n\nФрагмент `courses` (всего 6 курсов):\n\n\n| id  | title              |\n| --- | ------------------ |\n| 1   | SQL для аналитиков |\n| 2   | Проектирование БД  |\n| ... | ...                |\n\n\nВ `enrollments` 16 записей; курс «История ИТ» (id=6) не имеет ни одной.\n\n## Задание\n\nДля каждого курса посчитайте **число записей** на него. Выведите название курса и количество записей.\n\n## Формат вывода\n\n- 2 столбца: название курса и количество записей;\n- все 6 курсов, включая нулевой;\n- **порядок строк важен**: сначала курсы с большим количеством записей; при равенстве — по возрастанию `id` курса.\n\n<details>\n<summary>Подсказка</summary>\n\n`FROM courses c LEFT JOIN enrollments e ON e.course_id = c.id` сохранит все курсы. Считайте `COUNT(e.id)`: в строках без пары `e.id` равен NULL и не добавляет единиц.\n\n</details>\n\n",
+            "max_rows": 100,
+            "order_matters": true,
+            "seed_sql": "CREATE TABLE students (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) NOT NULL UNIQUE,\n  city VARCHAR(100) NOT NULL,\n  group_number VARCHAR(10),\n  grade SMALLINT NOT NULL CHECK (grade BETWEEN 0 AND 100),\n  phone VARCHAR(20),\n  birth_date DATE\n);\nCREATE TABLE teachers (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) NOT NULL UNIQUE,\n  department VARCHAR(100) NOT NULL\n);\nCREATE TABLE courses (\n  id SERIAL PRIMARY KEY,\n  title VARCHAR(200) NOT NULL,\n  teacher_id INT NOT NULL REFERENCES teachers(id),\n  category VARCHAR(50) NOT NULL CHECK (category IN ('Данные','Разработка','Тестирование')),\n  price NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (price >= 0),\n  published BOOLEAN NOT NULL DEFAULT FALSE\n);\nCREATE TABLE enrollments (\n  id SERIAL PRIMARY KEY,\n  student_id INT NOT NULL REFERENCES students(id) ON DELETE CASCADE,\n  course_id INT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,\n  enrolled_at DATE NOT NULL,\n  status VARCHAR(20) NOT NULL DEFAULT 'active' CHECK (status IN ('active','done','dropped')),\n  UNIQUE (student_id, course_id)\n);\nCREATE TABLE grades (\n  id SERIAL PRIMARY KEY,\n  student_id INT NOT NULL REFERENCES students(id) ON DELETE CASCADE,\n  course_id INT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,\n  points SMALLINT NOT NULL CHECK (points BETWEEN 0 AND 100),\n  graded_at TIMESTAMP NOT NULL,\n  comment TEXT\n);\nCREATE INDEX idx_enrollments_course ON enrollments(course_id);\nCREATE INDEX idx_grades_student ON grades(student_id);\nINSERT INTO students (id, name, email, city, group_number, grade, phone, birth_date) VALUES\n(1, 'Анна Смирнова', 'anna.smirnova@mail.ru', 'Москва', 'БИТ-21', 92, '+7-900-100-11-01', '2003-04-15'),\n(2, 'Борис Волков', 'boris.volkov@mail.ru', 'Москва', 'БИТ-21', 78, '+7-900-100-11-02', '2002-11-30'),\n(3, 'Вера Соколова', 'vera.sokolova@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-01-22'),\n(4, 'Глеб Орлов', 'gleb.orlov@mail.ru', 'Санкт-Петербург', 'ПИН-21', 64, '+7-900-100-11-04', '2003-07-09'),\n(5, 'Дарья Лебедева', 'darya.lebedeva@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-03-17'),\n(6, 'Егор Кузнецов', 'egor.kuznetsov@mail.ru', 'Москва', 'ПИН-21', 78, '+7-900-100-11-06', '2002-09-05'),\n(7, 'Жанна Павлова', 'zhanna.pavlova@mail.ru', 'Самара', 'ПИН-22', 88, NULL, '2003-12-11'),\n(8, 'Иван Смирнов', 'ivan.smirnov@mail.ru', 'Санкт-Петербург', 'БИТ-21', 59, '+7-900-100-11-08', '2001-06-28'),\n(9, 'Кира Новикова', 'kira.novikova@mail.ru', 'Казань', 'БИТ-22', 95, NULL, '2004-05-02'),\n(10, 'Лев Медведев', 'lev.medvedev@mail.ru', 'Самара', 'ПИН-22', 70, NULL, '2002-02-14'),\n(11, 'Марк Егоров', 'mark.egorov@mail.ru', 'Тверь', 'ПИН-22', 81, NULL, '2003-10-19'),\n(12, 'Ольга Тихонова', 'olga.tikhonova@mail.ru', 'Москва', 'БИТ-21', 66, '+7-900-100-11-12', '2001-08-23');\nINSERT INTO teachers (id, name, email, department) VALUES\n(1, 'Ирина Петрова', 'i.petrova@academy.example', 'Кафедра БД'),\n(2, 'Олег Ким', 'o.kim@academy.example', 'Кафедра ПО'),\n(3, 'Светлана Ямпольская', 's.yampolskaya@academy.example', 'Кафедра ИС');\nINSERT INTO courses (id, title, teacher_id, category, price, published) VALUES\n(1, 'SQL для аналитиков', 1, 'Данные', 4900, TRUE),\n(2, 'Проектирование БД', 1, 'Данные', 5200, TRUE),\n(3, 'Python-разработка', 2, 'Разработка', 6100, TRUE),\n(4, 'Java: старт', 2, 'Разработка', 5800, TRUE),\n(5, 'Тестирование ПО', 3, 'Тестирование', 3900, TRUE),\n(6, 'История ИТ', 3, 'Тестирование', 0, FALSE);\nINSERT INTO enrollments (id, student_id, course_id, enrolled_at, status) VALUES\n(1, 1, 1, '2026-02-10', 'done'),\n(2, 1, 3, '2026-03-01', 'active'),\n(3, 2, 1, '2026-02-10', 'active'),\n(4, 3, 1, '2026-02-12', 'done'),\n(5, 3, 2, '2026-03-15', 'active'),\n(6, 4, 3, '2026-03-01', 'dropped'),\n(7, 5, 1, '2026-02-12', 'done'),\n(8, 5, 2, '2026-03-15', 'active'),\n(9, 6, 4, '2026-03-20', 'active'),\n(10, 7, 5, '2026-04-01', 'active'),\n(11, 8, 1, '2026-02-14', 'active'),\n(12, 9, 1, '2026-02-14', 'done'),\n(13, 9, 2, '2026-03-15', 'active'),\n(14, 10, 4, '2026-03-20', 'active'),\n(15, 11, 5, '2026-04-01', 'active'),\n(16, 6, 3, '2026-04-05', 'active');\nINSERT INTO grades (id, student_id, course_id, points, graded_at, comment) VALUES\n(1, 1, 1, 95, '2026-05-20 12:00', 'Отличный отчёт по SELECT'),\n(2, 2, 1, 78, '2026-05-20 12:10', NULL),\n(3, 3, 1, 85, '2026-05-20 12:20', 'Хорошая работа'),\n(4, 5, 1, 91, '2026-05-20 12:30', NULL),\n(5, 8, 1, 62, '2026-05-20 12:40', 'Есть пробелы'),\n(6, 9, 1, 95, '2026-05-20 12:50', 'Топ'),\n(7, 3, 2, 85, '2026-06-01 13:00', NULL),\n(8, 5, 2, 88, '2026-06-01 13:10', 'Аккуратная схема'),\n(9, 9, 2, 90, '2026-06-01 13:20', NULL),\n(10, 1, 3, 84, '2026-06-05 10:00', NULL),\n(11, 4, 3, 55, '2026-06-05 10:10', 'Курс не закончен'),\n(12, 6, 4, 72, '2026-06-07 11:00', NULL),\n(13, 10, 4, 68, '2026-06-07 11:10', 'Средне'),\n(14, 7, 5, 88, '2026-06-10 15:00', NULL),\n(15, 11, 5, 74, '2026-06-10 15:10', NULL),\n(16, 2, 1, 80, '2026-06-12 09:00', 'Пересдача');\n"
+          },
+          "sqlAnswer": "SELECT c.title,COUNT(e.id) AS cnt FROM courses c LEFT JOIN enrollments e ON c.id=e.course_id GROUP BY c.id,c.title ORDER BY cnt DESC,c.id;",
+          "sqlPrompt": "Для каждого курса посчитайте число записей на него. Выведите название курса и количество записей."
+        },
+        {
+          "id": "1569",
+          "type": "series",
+          "content": {
+            "questions": [
+              {
+                "multi": false,
+                "options": [
+                  "Все строки обеих таблиц",
+                  "Только совпавшие пары строк",
+                  "Все строки левой таблицы",
+                  "Только непарные строки"
+                ],
+                "question": "INNER JOIN оставляет в результате..."
+              },
+              {
+                "multi": false,
+                "options": [
+                  "Правой таблицы",
+                  "Левой таблицы",
+                  "Обеих таблиц",
+                  "Совпавшие пары"
+                ],
+                "question": "LEFT JOIN сохраняет все строки..."
+              },
+              {
+                "multi": false,
+                "options": [
+                  "18",
+                  "12",
+                  "72",
+                  "6"
+                ],
+                "question": "Сколько строк даст JOIN без условия ON при таблицах 12 и 6 строк?"
+              },
+              {
+                "multi": false,
+                "options": [
+                  "По одинаковым именам",
+                  "По внешним ключам (student_id = id)",
+                  "По номеру строки",
+                  "По дате"
+                ],
+                "question": "Связь таблиц в соединении строится..."
+              }
+            ],
+            "threshold": 3
+          },
+          "questions": [
+            {
+              "question": "INNER JOIN оставляет в результате...",
+              "options": [
+                "Все строки обеих таблиц",
+                "Только совпавшие пары строк",
+                "Все строки левой таблицы",
+                "Только непарные строки"
+              ],
+              "multi": false,
+              "answers": [
+                "Только совпавшие пары строк"
+              ]
+            },
+            {
+              "question": "LEFT JOIN сохраняет все строки...",
+              "options": [
+                "Правой таблицы",
+                "Левой таблицы",
+                "Обеих таблиц",
+                "Совпавшие пары"
+              ],
+              "multi": false,
+              "answers": [
+                "Левой таблицы"
+              ]
+            },
+            {
+              "question": "Сколько строк даст JOIN без условия ON при таблицах 12 и 6 строк?",
+              "options": [
+                "18",
+                "12",
+                "72",
+                "6"
+              ],
+              "multi": false,
+              "answers": [
+                "72"
+              ]
+            },
+            {
+              "question": "Связь таблиц в соединении строится...",
+              "options": [
+                "По одинаковым именам",
+                "По внешним ключам (student_id = id)",
+                "По номеру строки",
+                "По дате"
+              ],
+              "multi": false,
+              "answers": [
+                "По внешним ключам (student_id = id)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1570",
+          "type": "series",
+          "content": {
+            "questions": [
+              {
+                "multi": false,
+                "options": [
+                  "JOIN с DISTINCT",
+                  "EXISTS",
+                  "CROSS JOIN",
+                  "ORDER BY"
+                ],
+                "question": "Задача \"проверить, есть ли связанные строки\" - что удобнее?"
+              },
+              {
+                "multi": false,
+                "options": [
+                  "Медленная скорость",
+                  "Дубли студентов при нескольких оценках",
+                  "Потеря данных",
+                  "Отсутствие NULL"
+                ],
+                "question": "Главный сюрприз JOIN-решения \"студенты с оценками 90+\":"
+              },
+              {
+                "multi": false,
+                "options": [
+                  "Только подзапрос",
+                  "JOIN",
+                  "Только EXISTS",
+                  "UNION"
+                ],
+                "question": "Если нужны столбцы из обеих таблиц - берут..."
+              },
+              {
+                "multi": false,
+                "options": [
+                  "Нормальный результат",
+                  "Пустой результат",
+                  "Ошибку",
+                  "Все строки"
+                ],
+                "question": "NOT IN с NULL в списке даёт..."
+              }
+            ],
+            "threshold": 3
+          },
+          "questions": [
+            {
+              "question": "Задача \"проверить, есть ли связанные строки\" - что удобнее?",
+              "options": [
+                "JOIN с DISTINCT",
+                "EXISTS",
+                "CROSS JOIN",
+                "ORDER BY"
+              ],
+              "multi": false,
+              "answers": [
+                "EXISTS"
+              ]
+            },
+            {
+              "question": "Главный сюрприз JOIN-решения \"студенты с оценками 90+\":",
+              "options": [
+                "Медленная скорость",
+                "Дубли студентов при нескольких оценках",
+                "Потеря данных",
+                "Отсутствие NULL"
+              ],
+              "multi": false,
+              "answers": [
+                "Дубли студентов при нескольких оценках"
+              ]
+            },
+            {
+              "question": "Если нужны столбцы из обеих таблиц - берут...",
+              "options": [
+                "Только подзапрос",
+                "JOIN",
+                "Только EXISTS",
+                "UNION"
+              ],
+              "multi": false,
+              "answers": [
+                "JOIN"
+              ]
+            },
+            {
+              "question": "NOT IN с NULL в списке даёт...",
+              "options": [
+                "Нормальный результат",
+                "Пустой результат",
+                "Ошибку",
+                "Все строки"
+              ],
+              "multi": false,
+              "answers": [
+                "Пустой результат"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1480",
+          "type": "sql",
+          "content": {
+            "instruction": "# Оценки выше среднего\n\nИногда условие зависит от самого набора данных: «кто учится лучше среднего?». Среднее заранее неизвестно — его нужно вычислить **внутри запроса** подзапросом.\n\n<div style=\"text-align:center\">\n\n![image](https://www.mergeit.ru/uploads/7e823a26190953b82e0ccb67379b864a.png)\n\n</div>\n\n## Схема и данные\n\nТаблица `students` (фрагмент, всего 12 строк):\n\n\n| name          | grade |\n| ------------- | ----- |\n| Анна Смирнова | 92    |\n| Борис Волков  | 78    |\n| Кира Новикова | 95    |\n| ...           | ...   |\n\n\n## Задание\n\nВыведите **имя** и **оценку** студентов, чья оценка **выше средней** по таблице. Используйте скалярный подзапрос.\n\n## Формат вывода\n\n- 2 столбца: `name`, `grade`;\n- только строки с оценкой строго выше среднего (порядок строк не важен).\n\n",
+            "max_rows": 100,
+            "order_matters": false,
+            "seed_sql": "CREATE TABLE students (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) NOT NULL UNIQUE,\n  city VARCHAR(100) NOT NULL,\n  group_number VARCHAR(10),\n  grade SMALLINT NOT NULL CHECK (grade BETWEEN 0 AND 100),\n  phone VARCHAR(20),\n  birth_date DATE\n);\nINSERT INTO students (id, name, email, city, group_number, grade, phone, birth_date) VALUES\n(1, 'Анна Смирнова', 'anna.smirnova@mail.ru', 'Москва', 'БИТ-21', 92, '+7-900-100-11-01', '2003-04-15'),\n(2, 'Борис Волков', 'boris.volkov@mail.ru', 'Москва', 'БИТ-21', 78, '+7-900-100-11-02', '2002-11-30'),\n(3, 'Вера Соколова', 'vera.sokolova@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-01-22'),\n(4, 'Глеб Орлов', 'gleb.orlov@mail.ru', 'Санкт-Петербург', 'ПИН-21', 64, '+7-900-100-11-04', '2003-07-09'),\n(5, 'Дарья Лебедева', 'darya.lebedeva@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-03-17'),\n(6, 'Егор Кузнецов', 'egor.kuznetsov@mail.ru', 'Москва', 'ПИН-21', 78, '+7-900-100-11-06', '2002-09-05'),\n(7, 'Жанна Павлова', 'zhanna.pavlova@mail.ru', 'Самара', 'ПИН-22', 88, NULL, '2003-12-11'),\n(8, 'Иван Смирнов', 'ivan.smirnov@mail.ru', 'Санкт-Петербург', 'БИТ-21', 59, '+7-900-100-11-08', '2001-06-28'),\n(9, 'Кира Новикова', 'kira.novikova@mail.ru', 'Казань', 'БИТ-22', 95, NULL, '2004-05-02'),\n(10, 'Лев Медведев', 'lev.medvedev@mail.ru', 'Самара', 'ПИН-22', 70, NULL, '2002-02-14'),\n(11, 'Марк Егоров', 'mark.egorov@mail.ru', 'Тверь', 'ПИН-22', 81, NULL, '2003-10-19'),\n(12, 'Ольга Тихонова', 'olga.tikhonova@mail.ru', 'Москва', 'БИТ-21', 66, '+7-900-100-11-12', '2001-08-23');\n"
+          },
+          "sqlAnswer": "SELECT name,grade FROM students WHERE grade>(SELECT AVG(grade) FROM students);",
+          "sqlPrompt": "Выведите имя и оценку студентов, чья оценка выше средней по таблице. Используйте скалярный подзапрос."
+        },
+        {
+          "id": "1561",
+          "type": "sql",
+          "content": {
+            "instruction": "# Студенты с оценкой 90+ (через EXISTS)\n\nЗадачи вида «есть ли хоть одна связанная запись» эффективно решаются `EXISTS`: подзапрос проверяет **сам факт** наличия совпадений и не тянет данные наружу.\n\n<div style=\"text-align:center\">\n\n![image](https://www.mergeit.ru/uploads/63acc833aac1e3afb106dc04b4d6a0f2.png)\n\n</div>\n\n## Схема и данные\n\n\n| Таблица    | Столбцы                                                  |\n| ---------- | -------------------------------------------------------- |\n| `students` | id, name, email, city, group\\_number, grade, ...         |\n| `grades`   | id, student\\_id, course\\_id, points, graded\\_at, comment |\n\n\nФрагмент `grades` (всего 16 строк):\n\n\n| student\\_id | course\\_id | points |\n| ----------- | ---------- | ------ |\n| 1           | 1          | 95     |\n| 5           | 1          | 91     |\n| 9           | 2          | 90     |\n| 2           | 1          | 80     |\n| ...         | ...        | ...    |\n\n\n## Задание\n\nНайдите студентов, у которых есть **хотя бы одна оценка 90 баллов или выше** в таблице `grades`. Выведите их имена.\n\n## Формат вывода\n\n- 1 столбец — имена подходящих студентов (порядок строк не важен).\n\n",
+            "max_rows": 100,
+            "order_matters": false,
+            "seed_sql": "CREATE TABLE students (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) NOT NULL UNIQUE,\n  city VARCHAR(100) NOT NULL,\n  group_number VARCHAR(10),\n  grade SMALLINT NOT NULL CHECK (grade BETWEEN 0 AND 100),\n  phone VARCHAR(20),\n  birth_date DATE\n);\nCREATE TABLE teachers (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) NOT NULL UNIQUE,\n  department VARCHAR(100) NOT NULL\n);\nCREATE TABLE courses (\n  id SERIAL PRIMARY KEY,\n  title VARCHAR(200) NOT NULL,\n  teacher_id INT NOT NULL REFERENCES teachers(id),\n  category VARCHAR(50) NOT NULL CHECK (category IN ('Данные','Разработка','Тестирование')),\n  price NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (price >= 0),\n  published BOOLEAN NOT NULL DEFAULT FALSE\n);\nCREATE TABLE enrollments (\n  id SERIAL PRIMARY KEY,\n  student_id INT NOT NULL REFERENCES students(id) ON DELETE CASCADE,\n  course_id INT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,\n  enrolled_at DATE NOT NULL,\n  status VARCHAR(20) NOT NULL DEFAULT 'active' CHECK (status IN ('active','done','dropped')),\n  UNIQUE (student_id, course_id)\n);\nCREATE TABLE grades (\n  id SERIAL PRIMARY KEY,\n  student_id INT NOT NULL REFERENCES students(id) ON DELETE CASCADE,\n  course_id INT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,\n  points SMALLINT NOT NULL CHECK (points BETWEEN 0 AND 100),\n  graded_at TIMESTAMP NOT NULL,\n  comment TEXT\n);\nCREATE INDEX idx_enrollments_course ON enrollments(course_id);\nCREATE INDEX idx_grades_student ON grades(student_id);\nINSERT INTO students (id, name, email, city, group_number, grade, phone, birth_date) VALUES\n(1, 'Анна Смирнова', 'anna.smirnova@mail.ru', 'Москва', 'БИТ-21', 92, '+7-900-100-11-01', '2003-04-15'),\n(2, 'Борис Волков', 'boris.volkov@mail.ru', 'Москва', 'БИТ-21', 78, '+7-900-100-11-02', '2002-11-30'),\n(3, 'Вера Соколова', 'vera.sokolova@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-01-22'),\n(4, 'Глеб Орлов', 'gleb.orlov@mail.ru', 'Санкт-Петербург', 'ПИН-21', 64, '+7-900-100-11-04', '2003-07-09'),\n(5, 'Дарья Лебедева', 'darya.lebedeva@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-03-17'),\n(6, 'Егор Кузнецов', 'egor.kuznetsov@mail.ru', 'Москва', 'ПИН-21', 78, '+7-900-100-11-06', '2002-09-05'),\n(7, 'Жанна Павлова', 'zhanna.pavlova@mail.ru', 'Самара', 'ПИН-22', 88, NULL, '2003-12-11'),\n(8, 'Иван Смирнов', 'ivan.smirnov@mail.ru', 'Санкт-Петербург', 'БИТ-21', 59, '+7-900-100-11-08', '2001-06-28'),\n(9, 'Кира Новикова', 'kira.novikova@mail.ru', 'Казань', 'БИТ-22', 95, NULL, '2004-05-02'),\n(10, 'Лев Медведев', 'lev.medvedev@mail.ru', 'Самара', 'ПИН-22', 70, NULL, '2002-02-14'),\n(11, 'Марк Егоров', 'mark.egorov@mail.ru', 'Тверь', 'ПИН-22', 81, NULL, '2003-10-19'),\n(12, 'Ольга Тихонова', 'olga.tikhonova@mail.ru', 'Москва', 'БИТ-21', 66, '+7-900-100-11-12', '2001-08-23');\nINSERT INTO teachers (id, name, email, department) VALUES\n(1, 'Ирина Петрова', 'i.petrova@academy.example', 'Кафедра БД'),\n(2, 'Олег Ким', 'o.kim@academy.example', 'Кафедра ПО'),\n(3, 'Светлана Ямпольская', 's.yampolskaya@academy.example', 'Кафедра ИС');\nINSERT INTO courses (id, title, teacher_id, category, price, published) VALUES\n(1, 'SQL для аналитиков', 1, 'Данные', 4900, TRUE),\n(2, 'Проектирование БД', 1, 'Данные', 5200, TRUE),\n(3, 'Python-разработка', 2, 'Разработка', 6100, TRUE),\n(4, 'Java: старт', 2, 'Разработка', 5800, TRUE),\n(5, 'Тестирование ПО', 3, 'Тестирование', 3900, TRUE),\n(6, 'История ИТ', 3, 'Тестирование', 0, FALSE);\nINSERT INTO enrollments (id, student_id, course_id, enrolled_at, status) VALUES\n(1, 1, 1, '2026-02-10', 'done'),\n(2, 1, 3, '2026-03-01', 'active'),\n(3, 2, 1, '2026-02-10', 'active'),\n(4, 3, 1, '2026-02-12', 'done'),\n(5, 3, 2, '2026-03-15', 'active'),\n(6, 4, 3, '2026-03-01', 'dropped'),\n(7, 5, 1, '2026-02-12', 'done'),\n(8, 5, 2, '2026-03-15', 'active'),\n(9, 6, 4, '2026-03-20', 'active'),\n(10, 7, 5, '2026-04-01', 'active'),\n(11, 8, 1, '2026-02-14', 'active'),\n(12, 9, 1, '2026-02-14', 'done'),\n(13, 9, 2, '2026-03-15', 'active'),\n(14, 10, 4, '2026-03-20', 'active'),\n(15, 11, 5, '2026-04-01', 'active'),\n(16, 6, 3, '2026-04-05', 'active');\nINSERT INTO grades (id, student_id, course_id, points, graded_at, comment) VALUES\n(1, 1, 1, 95, '2026-05-20 12:00', 'Отличный отчёт по SELECT'),\n(2, 2, 1, 78, '2026-05-20 12:10', NULL),\n(3, 3, 1, 85, '2026-05-20 12:20', 'Хорошая работа'),\n(4, 5, 1, 91, '2026-05-20 12:30', NULL),\n(5, 8, 1, 62, '2026-05-20 12:40', 'Есть пробелы'),\n(6, 9, 1, 95, '2026-05-20 12:50', 'Топ'),\n(7, 3, 2, 85, '2026-06-01 13:00', NULL),\n(8, 5, 2, 88, '2026-06-01 13:10', 'Аккуратная схема'),\n(9, 9, 2, 90, '2026-06-01 13:20', NULL),\n(10, 1, 3, 84, '2026-06-05 10:00', NULL),\n(11, 4, 3, 55, '2026-06-05 10:10', 'Курс не закончен'),\n(12, 6, 4, 72, '2026-06-07 11:00', NULL),\n(13, 10, 4, 68, '2026-06-07 11:10', 'Средне'),\n(14, 7, 5, 88, '2026-06-10 15:00', NULL),\n(15, 11, 5, 74, '2026-06-10 15:10', NULL),\n(16, 2, 1, 80, '2026-06-12 09:00', 'Пересдача');\n"
+          },
+          "sqlAnswer": "SELECT name FROM students s WHERE EXISTS (SELECT 1 FROM grades g WHERE g.student_id=s.id AND g.points>=90);",
+          "sqlPrompt": "Найдите студентов, у которых есть хотя бы одна оценка 90 баллов или выше в таблице grades. Выведите их имена."
+        },
+        {
+          "id": "1482",
+          "type": "choice",
+          "content": {
+            "body": "",
+            "multi": false,
+            "options": [
+              "Всех студентов",
+              "Студентов с макс. оценкой",
+              "Пустую таблицу",
+              "Одного студента"
+            ],
+            "question": "Что вернёт: SELECT name FROM students WHERE grade > (SELECT MAX(grade) FROM students)?"
+          },
+          "questions": [
+            {
+              "question": "Что вернёт: SELECT name FROM students WHERE grade > (SELECT MAX(grade) FROM students)?",
+              "options": [
+                "Всех студентов",
+                "Студентов с макс. оценкой",
+                "Пустую таблицу",
+                "Одного студента"
+              ],
+              "multi": false,
+              "answers": [
+                "Пустую таблицу"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1485",
+          "type": "choice",
+          "content": {
+            "body": "",
+            "multi": false,
+            "options": [
+              "Всегда",
+              "Когда проверяется связь с большой таблицей",
+              "Когда подзапрос возвращает NULL",
+              "Когда нужно сортировать результат"
+            ],
+            "question": "Когда EXISTS быстрее IN?"
+          },
+          "questions": [
+            {
+              "question": "Когда EXISTS быстрее IN?",
+              "options": [
+                "Всегда",
+                "Когда проверяется связь с большой таблицей",
+                "Когда подзапрос возвращает NULL",
+                "Когда нужно сортировать результат"
+              ],
+              "multi": false,
+              "answers": [
+                "Когда проверяется связь с большой таблицей"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1487",
+          "type": "choice",
+          "content": {
+            "body": "",
+            "multi": true,
+            "options": [
+              "Он ссылается на столбцы основного запроса",
+              "Он выполняется для каждой строки основного запроса",
+              "Он не может возвращать NULL",
+              "Он всегда медленнее IN"
+            ],
+            "question": "В чём отличие коррелированного подзапроса от обычного?"
+          },
+          "questions": [
+            {
+              "question": "В чём отличие коррелированного подзапроса от обычного?",
+              "options": [
+                "Он ссылается на столбцы основного запроса",
+                "Он выполняется для каждой строки основного запроса",
+                "Он не может возвращать NULL",
+                "Он всегда медленнее IN"
+              ],
+              "multi": true,
+              "answers": [
+                "Он ссылается на столбцы основного запроса",
+                "Он выполняется для каждой строки основного запроса"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1575",
+          "type": "series",
+          "content": {
+            "questions": [
+              {
+                "multi": false,
+                "options": [
+                  "Несколько строк",
+                  "Одну строку и один столбец",
+                  "Таблицу",
+                  "NULL всегда"
+                ],
+                "question": "Скалярный подзапрос возвращает..."
+              },
+              {
+                "multi": false,
+                "options": [
+                  "Вернул NULL",
+                  "Дал хотя бы одну строку",
+                  "Пустой",
+                  "Упал"
+                ],
+                "question": "EXISTS возвращает TRUE, если подзапрос..."
+              },
+              {
+                "multi": false,
+                "options": [
+                  "Наличие строк",
+                  "Вхождение значения в список",
+                  "Равенство таблиц",
+                  "Скорость"
+                ],
+                "question": "IN (подзапрос) проверяет..."
+              },
+              {
+                "multi": false,
+                "options": [
+                  "Скалярный",
+                  "Коррелированный",
+                  "Табличный",
+                  "Любой"
+                ],
+                "question": "Какой подзапрос выполняется для каждой строки внешнего?"
+              }
+            ],
+            "threshold": 3
+          },
+          "questions": [
+            {
+              "question": "Скалярный подзапрос возвращает...",
+              "options": [
+                "Несколько строк",
+                "Одну строку и один столбец",
+                "Таблицу",
+                "NULL всегда"
+              ],
+              "multi": false,
+              "answers": [
+                "Одну строку и один столбец"
+              ]
+            },
+            {
+              "question": "EXISTS возвращает TRUE, если подзапрос...",
+              "options": [
+                "Вернул NULL",
+                "Дал хотя бы одну строку",
+                "Пустой",
+                "Упал"
+              ],
+              "multi": false,
+              "answers": [
+                "Дал хотя бы одну строку"
+              ]
+            },
+            {
+              "question": "IN (подзапрос) проверяет...",
+              "options": [
+                "Наличие строк",
+                "Вхождение значения в список",
+                "Равенство таблиц",
+                "Скорость"
+              ],
+              "multi": false,
+              "answers": [
+                "Вхождение значения в список"
+              ]
+            },
+            {
+              "question": "Какой подзапрос выполняется для каждой строки внешнего?",
+              "options": [
+                "Скалярный",
+                "Коррелированный",
+                "Табличный",
+                "Любой"
+              ],
+              "multi": false,
+              "answers": [
+                "Коррелированный"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1562",
+          "type": "sql",
+          "content": {
+            "instruction": "# Средний балл по курсам через CTE\n\nКогда подзапрос нужен один раз, его пишут во вложенном виде. Когда таких «шагов» несколько или хочется читаемости — запрос разбивают на именованные блоки через `WITH` (он же CTE).\n\n<div style=\"text-align:center\">\n\n![image](https://www.mergeit.ru/uploads/225a292f1691cabe4ba1626f9064d43d.png)\n\n</div>\n\n## Схема и данные\n\n\n| Таблица   | Столбцы                                                  |\n| --------- | -------------------------------------------------------- |\n| `courses` | id, title, teacher\\_id, category, price, published       |\n| `grades`  | id, student\\_id, course\\_id, points, graded\\_at, comment |\n\n\nФрагмент `grades` (всего 16 строк):\n\n\n| course\\_id | points |\n| ---------- | ------ |\n| 1          | 95     |\n| 1          | 78     |\n| 2          | 85     |\n| ...        | ...    |\n\n\n## Задание\n\nПосчитайте **средний балл по каждому курсу** (до двух знаков после запятой). Разбейте запрос на две части: CTE со средними по `course_id` и итоговый SELECT с названиями курсов.\n\n## Формат вывода\n\n- 2 столбца: название курса и средний балл (округлённый до 2 знаков);\n- только курсы, по которым есть оценки (порядок строк не важен).\n\n",
+            "max_rows": 100,
+            "order_matters": false,
+            "seed_sql": "CREATE TABLE students (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) NOT NULL UNIQUE,\n  city VARCHAR(100) NOT NULL,\n  group_number VARCHAR(10),\n  grade SMALLINT NOT NULL CHECK (grade BETWEEN 0 AND 100),\n  phone VARCHAR(20),\n  birth_date DATE\n);\nCREATE TABLE teachers (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) NOT NULL UNIQUE,\n  department VARCHAR(100) NOT NULL\n);\nCREATE TABLE courses (\n  id SERIAL PRIMARY KEY,\n  title VARCHAR(200) NOT NULL,\n  teacher_id INT NOT NULL REFERENCES teachers(id),\n  category VARCHAR(50) NOT NULL CHECK (category IN ('Данные','Разработка','Тестирование')),\n  price NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (price >= 0),\n  published BOOLEAN NOT NULL DEFAULT FALSE\n);\nCREATE TABLE enrollments (\n  id SERIAL PRIMARY KEY,\n  student_id INT NOT NULL REFERENCES students(id) ON DELETE CASCADE,\n  course_id INT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,\n  enrolled_at DATE NOT NULL,\n  status VARCHAR(20) NOT NULL DEFAULT 'active' CHECK (status IN ('active','done','dropped')),\n  UNIQUE (student_id, course_id)\n);\nCREATE TABLE grades (\n  id SERIAL PRIMARY KEY,\n  student_id INT NOT NULL REFERENCES students(id) ON DELETE CASCADE,\n  course_id INT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,\n  points SMALLINT NOT NULL CHECK (points BETWEEN 0 AND 100),\n  graded_at TIMESTAMP NOT NULL,\n  comment TEXT\n);\nCREATE INDEX idx_enrollments_course ON enrollments(course_id);\nCREATE INDEX idx_grades_student ON grades(student_id);\nINSERT INTO students (id, name, email, city, group_number, grade, phone, birth_date) VALUES\n(1, 'Анна Смирнова', 'anna.smirnova@mail.ru', 'Москва', 'БИТ-21', 92, '+7-900-100-11-01', '2003-04-15'),\n(2, 'Борис Волков', 'boris.volkov@mail.ru', 'Москва', 'БИТ-21', 78, '+7-900-100-11-02', '2002-11-30'),\n(3, 'Вера Соколова', 'vera.sokolova@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-01-22'),\n(4, 'Глеб Орлов', 'gleb.orlov@mail.ru', 'Санкт-Петербург', 'ПИН-21', 64, '+7-900-100-11-04', '2003-07-09'),\n(5, 'Дарья Лебедева', 'darya.lebedeva@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-03-17'),\n(6, 'Егор Кузнецов', 'egor.kuznetsov@mail.ru', 'Москва', 'ПИН-21', 78, '+7-900-100-11-06', '2002-09-05'),\n(7, 'Жанна Павлова', 'zhanna.pavlova@mail.ru', 'Самара', 'ПИН-22', 88, NULL, '2003-12-11'),\n(8, 'Иван Смирнов', 'ivan.smirnov@mail.ru', 'Санкт-Петербург', 'БИТ-21', 59, '+7-900-100-11-08', '2001-06-28'),\n(9, 'Кира Новикова', 'kira.novikova@mail.ru', 'Казань', 'БИТ-22', 95, NULL, '2004-05-02'),\n(10, 'Лев Медведев', 'lev.medvedev@mail.ru', 'Самара', 'ПИН-22', 70, NULL, '2002-02-14'),\n(11, 'Марк Егоров', 'mark.egorov@mail.ru', 'Тверь', 'ПИН-22', 81, NULL, '2003-10-19'),\n(12, 'Ольга Тихонова', 'olga.tikhonova@mail.ru', 'Москва', 'БИТ-21', 66, '+7-900-100-11-12', '2001-08-23');\nINSERT INTO teachers (id, name, email, department) VALUES\n(1, 'Ирина Петрова', 'i.petrova@academy.example', 'Кафедра БД'),\n(2, 'Олег Ким', 'o.kim@academy.example', 'Кафедра ПО'),\n(3, 'Светлана Ямпольская', 's.yampolskaya@academy.example', 'Кафедра ИС');\nINSERT INTO courses (id, title, teacher_id, category, price, published) VALUES\n(1, 'SQL для аналитиков', 1, 'Данные', 4900, TRUE),\n(2, 'Проектирование БД', 1, 'Данные', 5200, TRUE),\n(3, 'Python-разработка', 2, 'Разработка', 6100, TRUE),\n(4, 'Java: старт', 2, 'Разработка', 5800, TRUE),\n(5, 'Тестирование ПО', 3, 'Тестирование', 3900, TRUE),\n(6, 'История ИТ', 3, 'Тестирование', 0, FALSE);\nINSERT INTO enrollments (id, student_id, course_id, enrolled_at, status) VALUES\n(1, 1, 1, '2026-02-10', 'done'),\n(2, 1, 3, '2026-03-01', 'active'),\n(3, 2, 1, '2026-02-10', 'active'),\n(4, 3, 1, '2026-02-12', 'done'),\n(5, 3, 2, '2026-03-15', 'active'),\n(6, 4, 3, '2026-03-01', 'dropped'),\n(7, 5, 1, '2026-02-12', 'done'),\n(8, 5, 2, '2026-03-15', 'active'),\n(9, 6, 4, '2026-03-20', 'active'),\n(10, 7, 5, '2026-04-01', 'active'),\n(11, 8, 1, '2026-02-14', 'active'),\n(12, 9, 1, '2026-02-14', 'done'),\n(13, 9, 2, '2026-03-15', 'active'),\n(14, 10, 4, '2026-03-20', 'active'),\n(15, 11, 5, '2026-04-01', 'active'),\n(16, 6, 3, '2026-04-05', 'active');\nINSERT INTO grades (id, student_id, course_id, points, graded_at, comment) VALUES\n(1, 1, 1, 95, '2026-05-20 12:00', 'Отличный отчёт по SELECT'),\n(2, 2, 1, 78, '2026-05-20 12:10', NULL),\n(3, 3, 1, 85, '2026-05-20 12:20', 'Хорошая работа'),\n(4, 5, 1, 91, '2026-05-20 12:30', NULL),\n(5, 8, 1, 62, '2026-05-20 12:40', 'Есть пробелы'),\n(6, 9, 1, 95, '2026-05-20 12:50', 'Топ'),\n(7, 3, 2, 85, '2026-06-01 13:00', NULL),\n(8, 5, 2, 88, '2026-06-01 13:10', 'Аккуратная схема'),\n(9, 9, 2, 90, '2026-06-01 13:20', NULL),\n(10, 1, 3, 84, '2026-06-05 10:00', NULL),\n(11, 4, 3, 55, '2026-06-05 10:10', 'Курс не закончен'),\n(12, 6, 4, 72, '2026-06-07 11:00', NULL),\n(13, 10, 4, 68, '2026-06-07 11:10', 'Средне'),\n(14, 7, 5, 88, '2026-06-10 15:00', NULL),\n(15, 11, 5, 74, '2026-06-10 15:10', NULL),\n(16, 2, 1, 80, '2026-06-12 09:00', 'Пересдача');\n"
+          },
+          "sqlAnswer": "WITH a AS (SELECT course_id,ROUND(AVG(points),2) AS mean FROM grades GROUP BY course_id) SELECT c.title,a.mean FROM courses c JOIN a ON a.course_id=c.id;",
+          "sqlPrompt": "Посчитайте средний балл по каждому курсу (до двух знаков после запятой). Разбейте запрос на две части: CTE со средними по course_id и итоговый SELECT с названиями курсов."
+        },
+        {
+          "id": "1490",
+          "type": "choice",
+          "content": {
+            "body": "",
+            "multi": false,
+            "options": [
+              "Временная таблица, сохранённая в базе данных",
+              "Именованный подзапрос, доступный только в рамках одного запроса",
+              "Индекс для ускорения запросов",
+              "Триггер, срабатывающий при изменении данных"
+            ],
+            "question": "Что такое CTE в SQL?"
+          },
+          "questions": [
+            {
+              "question": "Что такое CTE в SQL?",
+              "options": [
+                "Временная таблица, сохранённая в базе данных",
+                "Именованный подзапрос, доступный только в рамках одного запроса",
+                "Индекс для ускорения запросов",
+                "Триггер, срабатывающий при изменении данных"
+              ],
+              "multi": false,
+              "answers": [
+                "Именованный подзапрос, доступный только в рамках одного запроса"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1492",
+          "type": "choice",
+          "content": {
+            "body": "",
+            "multi": false,
+            "options": [
+              "Запрос выполнится бесконечно",
+              "Запрос вернёт пустую таблицу",
+              "Запрос упадёт с ошибкой",
+              "Запрос вернёт все строки"
+            ],
+            "question": "Что произойдёт, если рекурсивная CTE не имеет базового случая (первая часть до UNION ALL вернёт пустоту)?"
+          },
+          "questions": [
+            {
+              "question": "Что произойдёт, если рекурсивная CTE не имеет базового случая (первая часть до UNION ALL вернёт пустоту)?",
+              "options": [
+                "Запрос выполнится бесконечно",
+                "Запрос вернёт пустую таблицу",
+                "Запрос упадёт с ошибкой",
+                "Запрос вернёт все строки"
+              ],
+              "multi": false,
+              "answers": [
+                "Запрос вернёт пустую таблицу"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1563",
+          "type": "sql",
+          "content": {
+            "instruction": "# Место студента в своём городе\n\nОконная функция считает по строкам, **не схлопывая их**: к каждой строке добавляется вычисленное поле. Классика — ранжирование внутри группы (`PARTITION BY`) с сохранением всех строк таблицы.\n\n<div style=\"text-align:center\">\n\n![image](https://www.mergeit.ru/uploads/4664b92ed42aa7a98f52cfaa13e5547e.png)\n\n</div>\n\n## Схема и данные\n\nТаблица `students` (фрагмент, всего 12 строк):\n\n\n| name          | city   | grade |\n| ------------- | ------ | ----- |\n| Анна Смирнова | Москва | 92    |\n| Борис Волков  | Москва | 78    |\n| Егор Кузнецов | Москва | 78    |\n| Кира Новикова | Казань | 95    |\n| ...           | ...    | ...   |\n\n\n## Задание\n\nДля каждого студента вычислите его **место по оценке внутри города** (1 — лучший). При равных оценках места одинаковые, следующий номер пропускается (классическое `RANK`).\n\n## Формат вывода\n\n- 4 столбца: имя, город, оценка, место в городе;\n- все 12 строк (порядок строк не важен).\n\n",
+            "max_rows": 100,
+            "order_matters": false,
+            "seed_sql": "CREATE TABLE students (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) NOT NULL UNIQUE,\n  city VARCHAR(100) NOT NULL,\n  group_number VARCHAR(10),\n  grade SMALLINT NOT NULL CHECK (grade BETWEEN 0 AND 100),\n  phone VARCHAR(20),\n  birth_date DATE\n);\nINSERT INTO students (id, name, email, city, group_number, grade, phone, birth_date) VALUES\n(1, 'Анна Смирнова', 'anna.smirnova@mail.ru', 'Москва', 'БИТ-21', 92, '+7-900-100-11-01', '2003-04-15'),\n(2, 'Борис Волков', 'boris.volkov@mail.ru', 'Москва', 'БИТ-21', 78, '+7-900-100-11-02', '2002-11-30'),\n(3, 'Вера Соколова', 'vera.sokolova@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-01-22'),\n(4, 'Глеб Орлов', 'gleb.orlov@mail.ru', 'Санкт-Петербург', 'ПИН-21', 64, '+7-900-100-11-04', '2003-07-09'),\n(5, 'Дарья Лебедева', 'darya.lebedeva@mail.ru', 'Казань', 'БИТ-22', 85, NULL, '2004-03-17'),\n(6, 'Егор Кузнецов', 'egor.kuznetsov@mail.ru', 'Москва', 'ПИН-21', 78, '+7-900-100-11-06', '2002-09-05'),\n(7, 'Жанна Павлова', 'zhanna.pavlova@mail.ru', 'Самара', 'ПИН-22', 88, NULL, '2003-12-11'),\n(8, 'Иван Смирнов', 'ivan.smirnov@mail.ru', 'Санкт-Петербург', 'БИТ-21', 59, '+7-900-100-11-08', '2001-06-28'),\n(9, 'Кира Новикова', 'kira.novikova@mail.ru', 'Казань', 'БИТ-22', 95, NULL, '2004-05-02'),\n(10, 'Лев Медведев', 'lev.medvedev@mail.ru', 'Самара', 'ПИН-22', 70, NULL, '2002-02-14'),\n(11, 'Марк Егоров', 'mark.egorov@mail.ru', 'Тверь', 'ПИН-22', 81, NULL, '2003-10-19'),\n(12, 'Ольга Тихонова', 'olga.tikhonova@mail.ru', 'Москва', 'БИТ-21', 66, '+7-900-100-11-12', '2001-08-23');\n"
+          },
+          "sqlAnswer": "SELECT name,city,grade,RANK() OVER(PARTITION BY city ORDER BY grade DESC) AS place FROM students;",
+          "sqlPrompt": "Для каждого студента вычислите его место по оценке внутри города (1 — лучший). При равных оценках места одинаковые, следующий номер пропускается (классическое RANK)."
+        },
+        {
+          "id": "1495",
+          "type": "choice",
+          "content": {
+            "body": "",
+            "multi": false,
+            "options": [
+              "RANK считает уникальные, DENSE_RANK — все",
+              "RANK пропускает номера (1,1,3), DENSE_RANK — нет (1,1,2)",
+              "RANK работает только с числами",
+              "RANK медленее DENSE_RANK"
+            ],
+            "question": "В чём разница между RANK и DENSE_RANK?"
+          },
+          "questions": [
+            {
+              "question": "В чём разница между RANK и DENSE_RANK?",
+              "options": [
+                "RANK считает уникальные, DENSE_RANK — все",
+                "RANK пропускает номера (1,1,3), DENSE_RANK — нет (1,1,2)",
+                "RANK работает только с числами",
+                "RANK медленее DENSE_RANK"
+              ],
+              "multi": false,
+              "answers": [
+                "RANK пропускает номера (1,1,3), DENSE_RANK — нет (1,1,2)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1916",
+          "type": "sql",
+          "content": {
+            "instruction": "В таблице `grades` хранятся оценки студентов по курсам. Для каждой строки нужно вывести:\n\n- `student_id`, `course_id`, `points`;\n- `total_in_course` — сумму баллов по этому же курсу (оконный агрегат с `PARTITION BY course_id`);\n- `avg_in_course` — средний балл по этому же курсу (округлить до 2 знаков);\n- `running_total` — накопительный итог баллов в порядке `id` (фрейм `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`);\n- `prev_points` — баллы предыдущей строки в порядке `id` (функция `LAG`).\n\nОтсортируй результат по `id`.\n\nОжидаемые столбцы: `student_id`, `course_id`, `points`, `total_in_course`, `avg_in_course`, `running_total`, `prev_points`.",
+            "max_rows": 100,
+            "order_matters": true,
+            "seed_sql": "CREATE TABLE grades (id int, student_id int, course_id int, points int); INSERT INTO grades VALUES (1, 1, 10, 80); INSERT INTO grades VALUES (2, 2, 10, 90); INSERT INTO grades VALUES (3, 3, 20, 70); INSERT INTO grades VALUES (4, 1, 20, 85); INSERT INTO grades VALUES (5, 2, 20, 95); INSERT INTO grades VALUES (6, 3, 10, 60);"
+          },
+          "sqlAnswer": "SELECT student_id,course_id,points,SUM(points) OVER(PARTITION BY course_id) AS total_in_course, ROUND(AVG(points) OVER(PARTITION BY course_id),2) AS avg_in_course,SUM(points) OVER(ORDER BY id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total,LAG(points) OVER(ORDER BY id) AS prev_points FROM grades ORDER BY id;",
+          "sqlPrompt": "В таблице grades хранятся оценки студентов по курсам. Для каждой строки нужно вывести:"
+        },
+        {
+          "id": "1501",
+          "type": "choice",
+          "content": {
+            "body": "",
+            "multi": false,
+            "options": [
+              "Возвращает выручку следующего месяца",
+              "Возвращает выручку предыдущего месяца",
+              "Считывает количество месяцев",
+              "Сортирует данные"
+            ],
+            "question": "Что делает LAG(revenue, 1) OVER (ORDER BY month)?"
+          },
+          "questions": [
+            {
+              "question": "Что делает LAG(revenue, 1) OVER (ORDER BY month)?",
+              "options": [
+                "Возвращает выручку следующего месяца",
+                "Возвращает выручку предыдущего месяца",
+                "Считывает количество месяцев",
+                "Сортирует данные"
+              ],
+              "multi": false,
+              "answers": [
+                "Возвращает выручку предыдущего месяца"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1551",
+          "type": "choice",
+          "content": {
+            "body": "",
+            "multi": false,
+            "options": [
+              "CREATE TABLE orders (id INT PRIMARY KEY, product_name VARCHAR(100), quantity INT);",
+              "CREATE TABLE orders (id INT, product_name VARCHAR(100), quantity INT PRIMARY KEY);",
+              "CREATE TABLE orders (id INT PRIMARY KEY, product_name TEXT(100), quantity INT);",
+              "CREATE TABLE orders (id INT PRIMARY KEY, product_name VARCHAR(100));"
+            ],
+            "question": "Какой оператор корректно создаст таблицу orders: id INT - первичный ключ, product_name VARCHAR(100), quantity INT?"
+          },
+          "questions": [
+            {
+              "question": "Какой оператор корректно создаст таблицу orders: id INT - первичный ключ, product_name VARCHAR(100), quantity INT?",
+              "options": [
+                "CREATE TABLE orders (id INT PRIMARY KEY, product_name VARCHAR(100), quantity INT);",
+                "CREATE TABLE orders (id INT, product_name VARCHAR(100), quantity INT PRIMARY KEY);",
+                "CREATE TABLE orders (id INT PRIMARY KEY, product_name TEXT(100), quantity INT);",
+                "CREATE TABLE orders (id INT PRIMARY KEY, product_name VARCHAR(100));"
+              ],
+              "multi": false,
+              "answers": [
+                "CREATE TABLE orders (id INT PRIMARY KEY, product_name VARCHAR(100), quantity INT);"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1552",
+          "type": "sql",
+          "content": {
+            "instruction": "# Проба нового заказа\n\nМагазин собирается добавить заказ, но хочет сначала посмотреть, как строка будет выглядеть в таблице. Выражения после `SELECT` могут быть не только столбцами: можно вернуть **литералы** — конкретные значения, заданные прямо в запросе.\n\n<div style=\"text-align:center\">\n\n![image](https://www.mergeit.ru/uploads/a368a3d1da85e45991edfb323b9e1478.png)\n\n</div>\n\n## Схема и данные\n\nТаблица `orders` (4 строки):\n\n\n| id  | product\\_name | quantity |\n| --- | ------------- | -------- |\n| 1   | Ноутбук       | 1        |\n| 2   | Мышь          | 3        |\n| 3   | Клавиатура    | 4        |\n| 4   | Мышь          | 0        |\n\n\n## Задание\n\nПокажите, каким будет новый заказ: `id = 5`, `product_name = 'Монитор'`, `quantity = 2`. Верните строку из трёх значений без обращения к таблице.\n\n## Формат вывода\n\n- 1 строка, 3 столбца: 5, 'Монитор', 2 (имена столбцов не важны).\n\n",
+            "max_rows": 100,
+            "order_matters": false,
+            "seed_sql": "CREATE TABLE orders (\n  id SERIAL PRIMARY KEY,\n  product_name VARCHAR(100) NOT NULL,\n  quantity INT NOT NULL CHECK (quantity >= 0)\n);\nINSERT INTO orders (id, product_name, quantity) VALUES\n(1, 'Ноутбук', 1),\n(2, 'Мышь', 3),\n(3, 'Клавиатура', 4),\n(4, 'Мышь', 0);\n"
+          },
+          "sqlAnswer": "SELECT 5,'Монитор',2;",
+          "sqlPrompt": "Покажите, каким будет новый заказ: id = 5, product_name = 'Монитор', quantity = 2. Верните строку из трёх значений без обращения к таблице."
+        },
+        {
+          "id": "1553",
+          "type": "sql",
+          "content": {
+            "instruction": "# Какие строки изменит UPDATE?\n\n`UPDATE` без предварительного просмотра опасен: он перезапишет все подходящие строки. Профессиональная привычка — сначала выбрать эти строки обычным `SELECT` и убедиться, что в них ровно то, что вы ожидаете.\n\n<div style=\"text-align:center\">\n\n![image](https://www.mergeit.ru/uploads/ec49dc99d8805620df2a6e5cd9787376.png)\n\n</div>\n\n## Схема и данные\n\nТаблица `orders` (4 строки):\n\n\n| id  | product\\_name | quantity |\n| --- | ------------- | -------- |\n| 1   | Ноутбук       | 1        |\n| 2   | Мышь          | 3        |\n| 3   | Клавиатура    | 4        |\n| 4   | Мышь          | 0        |\n\n\n## Задание\n\nОператор `UPDATE orders SET quantity = 5 WHERE product_name = 'Ноутбук'` изменит строки с товаром «Ноутбук». Покажите **эти строки** (какие будут затронуты) — все столбцы.\n\n## Формат вывода\n\n- все столбцы таблицы `orders` для строк с `product_name = 'Ноутбук'` (порядок столбцов и строк не важен).\n\n",
+            "max_rows": 100,
+            "order_matters": false,
+            "seed_sql": "CREATE TABLE orders (\n  id SERIAL PRIMARY KEY,\n  product_name VARCHAR(100) NOT NULL,\n  quantity INT NOT NULL CHECK (quantity >= 0)\n);\nINSERT INTO orders (id, product_name, quantity) VALUES\n(1, 'Ноутбук', 1),\n(2, 'Мышь', 3),\n(3, 'Клавиатура', 4),\n(4, 'Мышь', 0);\n"
+          },
+          "sqlAnswer": "SELECT * FROM orders WHERE product_name='Ноутбук';",
+          "sqlPrompt": "Оператор UPDATE orders SET quantity = 5 WHERE product_name = 'Ноутбук' изменит строки с товаром «Ноутбук». Покажите эти строки (какие будут затронуты) — все столбцы."
+        },
+        {
+          "id": "1554",
+          "type": "sql",
+          "content": {
+            "instruction": "# Что удалит DELETE?\n\nТа же логика — с удалением. `DELETE FROM orders WHERE quantity < 1` сотрёт строки с недостаточным количеством. Прежде чем запускать, покажем, что именно попадёт под удаление.\n\n<div style=\"text-align:center\">\n\n![image](https://www.mergeit.ru/uploads/221c4c299cd9b7df1e9bfa4174cb2477.png)\n\n</div>\n\n## Схема и данные\n\nТаблица `orders` (4 строки):\n\n\n| id  | product\\_name | quantity |\n| --- | ------------- | -------- |\n| 1   | Ноутбук       | 1        |\n| 2   | Мышь          | 3        |\n| 3   | Клавиатура    | 4        |\n| 4   | Мышь          | 0        |\n\n\n## Задание\n\nПокажите строки, которые удалит `DELETE FROM orders WHERE quantity < 1` — все столбцы.\n\n## Формат вывода\n\n- все столбцы таблицы `orders` для строк с `quantity < 1` (порядок столбцов и строк не важен).\n\n",
+            "max_rows": 100,
+            "order_matters": false,
+            "seed_sql": "CREATE TABLE orders (\n  id SERIAL PRIMARY KEY,\n  product_name VARCHAR(100) NOT NULL,\n  quantity INT NOT NULL CHECK (quantity >= 0)\n);\nINSERT INTO orders (id, product_name, quantity) VALUES\n(1, 'Ноутбук', 1),\n(2, 'Мышь', 3),\n(3, 'Клавиатура', 4),\n(4, 'Мышь', 0);\n"
+          },
+          "sqlAnswer": "SELECT * FROM orders WHERE quantity<1;",
+          "sqlPrompt": "Покажите строки, которые удалит DELETE FROM orders WHERE quantity < 1 — все столбцы."
+        },
+        {
+          "id": "1571",
+          "type": "series",
+          "content": {
+            "questions": [
+              {
+                "multi": false,
+                "options": [
+                  "Вставляет и возвращает id новой строки",
+                  "Удаляет строку",
+                  "Возвращает количество строк",
+                  "Проверяет данные"
+                ],
+                "question": "Что делает INSERT ... RETURNING id?"
+              },
+              {
+                "multi": false,
+                "options": [
+                  "Обновит первую строку",
+                  "Обновит ВСЮ таблицу",
+                  "Упадёт с ошибкой",
+                  "Ничего не сделает"
+                ],
+                "question": "UPDATE без WHERE..."
+              },
+              {
+                "multi": false,
+                "options": [
+                  "Ошибку",
+                  "Удалённые строки",
+                  "Количество",
+                  "Ничего"
+                ],
+                "question": "Что вернёт DELETE FROM enrollments WHERE status = 'dropped' RETURNING id?"
+              },
+              {
+                "multi": false,
+                "options": [
+                  "Одно и то же",
+                  "NULL - нет данных, '' - пустое значение",
+                  "Оба равны нулю",
+                  "Разные типы NULL"
+                ],
+                "question": "NULL и пустая строка '' - это..."
+              }
+            ],
+            "threshold": 3
+          },
+          "questions": [
+            {
+              "question": "Что делает INSERT ... RETURNING id?",
+              "options": [
+                "Вставляет и возвращает id новой строки",
+                "Удаляет строку",
+                "Возвращает количество строк",
+                "Проверяет данные"
+              ],
+              "multi": false,
+              "answers": [
+                "Вставляет и возвращает id новой строки"
+              ]
+            },
+            {
+              "question": "UPDATE без WHERE...",
+              "options": [
+                "Обновит первую строку",
+                "Обновит ВСЮ таблицу",
+                "Упадёт с ошибкой",
+                "Ничего не сделает"
+              ],
+              "multi": false,
+              "answers": [
+                "Обновит ВСЮ таблицу"
+              ]
+            },
+            {
+              "question": "Что вернёт DELETE FROM enrollments WHERE status = 'dropped' RETURNING id?",
+              "options": [
+                "Ошибку",
+                "Удалённые строки",
+                "Количество",
+                "Ничего"
+              ],
+              "multi": false,
+              "answers": [
+                "Удалённые строки"
+              ]
+            },
+            {
+              "question": "NULL и пустая строка '' - это...",
+              "options": [
+                "Одно и то же",
+                "NULL - нет данных, '' - пустое значение",
+                "Оба равны нулю",
+                "Разные типы NULL"
+              ],
+              "multi": false,
+              "answers": [
+                "NULL - нет данных, '' - пустое значение"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1917",
+          "type": "sql",
+          "content": {
+            "instruction": "В базе интернет-магазина есть таблица `products`, где хранятся товары с указанием цены и даты поступления. Цена хранится в типе `NUMERIC(10,2)`, дата — в `DATE`. Необходимо выбрать названия товаров, цена которых строго больше 1000.00, и дата поступления которых не раньше 1 января 2024 года. Отсортируйте результат по цене по убыванию. Выведите только столбец `name`.\n\nТаблица `products`:\n- `id` — целое число, первичный ключ\n- `name` — текст, название товара\n- `price` — NUMERIC(10,2), цена\n- `arrival_date` — DATE, дата поступления\n\nДанные:\n| id | name | price | arrival_date |\n|----|------|-------|--------------|\n| 1 | Ноутбук | 75000.00 | 2024-02-10 |\n| 2 | Мышь | 1500.50 | 2024-01-15 |\n| 3 | Клавиатура | 3200.00 | 2023-12-20 |\n| 4 | Монитор | 12000.00 | 2024-03-05 |\n| 5 | Наушники | 800.00 | 2024-01-10 |\n\nНапишите SQL-запрос, который вернёт названия подходящих товаров.",
+            "max_rows": 100,
+            "order_matters": true,
+            "seed_sql": "CREATE TABLE products (id int PRIMARY KEY, name text, price numeric(10,2), arrival_date date); INSERT INTO products VALUES (1, 'Ноутбук', 75000.00, '2024-02-10'); INSERT INTO products VALUES (2, 'Мышь', 1500.50, '2024-01-15'); INSERT INTO products VALUES (3, 'Клавиатура', 3200.00, '2023-12-20'); INSERT INTO products VALUES (4, 'Монитор', 12000.00, '2024-03-05'); INSERT INTO products VALUES (5, 'Наушники', 800.00, '2024-01-10');"
+          },
+          "sqlAnswer": "SELECT name FROM products WHERE price>1000 AND arrival_date>='2024-01-01' ORDER BY price DESC;",
+          "sqlPrompt": "В базе интернет-магазина есть таблица products, где хранятся товары с указанием цены и даты поступления. Цена хранится в типе NUMERIC(10,2), дата — в DATE. Необходимо выбрать названия товаров, цена которых строго больше 1000.00, и дата поступления которых не раньше 1 января 2024 года. Отсортируйте результат по цене по убыванию. Выведите только столбец name."
+        },
+        {
+          "id": "1555",
+          "type": "choice",
+          "content": {
+            "body": "",
+            "multi": true,
+            "options": [
+              "UNIQUE для столбца email",
+              "NOT NULL для столбца name",
+              "CHECK (age >= 18)",
+              "DEFAULT 0 для столбца age"
+            ],
+            "question": "Что нужно указать в CREATE TABLE для employees, чтобы email не повторялся, name был обязательным, а возраст был не меньше 18?"
+          },
+          "questions": [
+            {
+              "question": "Что нужно указать в CREATE TABLE для employees, чтобы email не повторялся, name был обязательным, а возраст был не меньше 18?",
+              "options": [
+                "UNIQUE для столбца email",
+                "NOT NULL для столбца name",
+                "CHECK (age >= 18)",
+                "DEFAULT 0 для столбца age"
+              ],
+              "multi": true,
+              "answers": [
+                "UNIQUE для столбца email",
+                "NOT NULL для столбца name",
+                "CHECK (age >= 18)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1918",
+          "type": "sql",
+          "content": {
+            "instruction": "В таблице `students` хранятся данные о студентах. Недавно в неё добавили столбец `phone` (VARCHAR(20)), но не все студенты успели указать телефон. Кроме того, для столбца `city` было установлено ограничение NOT NULL, однако у некоторых студентов город не указан (значение NULL), что вызывает ошибку при попытке применить ограничение.\n\nНапишите SQL-запрос, который выведет идентификаторы (`id`) и имена (`name`) студентов, у которых не указан город (`city IS NULL`). Отсортируйте результат по `id` по возрастанию.\n\n**Схема таблицы `students`:**\n- `id` (INTEGER) — идентификатор\n- `name` (TEXT) — имя\n- `city` (TEXT) — город (может быть NULL)\n- `phone` (VARCHAR(20)) — телефон (может быть NULL)\n\n**Данные:**\n| id | name | city | phone |\n|----|------|------|-------|\n| 1 | Анна | Москва | NULL |\n| 2 | Борис | NULL | +79161234567 |\n| 3 | Виктор | Санкт-Петербург | NULL |\n| 4 | Галина | NULL | NULL |\n| 5 | Дмитрий | Казань | +79169876543 |\n\nОжидаемый результат:\n| id | name |\n|----|------|\n| 2 | Борис |\n| 4 | Галина |",
+            "max_rows": 100,
+            "order_matters": true,
+            "seed_sql": "CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT, phone VARCHAR(20)); INSERT INTO students (id, name, city, phone) VALUES (1, 'Анна', 'Москва', NULL), (2, 'Борис', NULL, '+79161234567'), (3, 'Виктор', 'Санкт-Петербург', NULL), (4, 'Галина', NULL, NULL), (5, 'Дмитрий', 'Казань', '+79169876543');"
+          },
+          "sqlAnswer": "SELECT id,name FROM students WHERE city IS NULL ORDER BY id;",
+          "sqlPrompt": "В таблице students хранятся данные о студентах. Недавно в неё добавили столбец phone (VARCHAR(20)), но не все студенты успели указать телефон. Кроме того, для столбца city было установлено ограничение NOT NULL, однако у некоторых студентов город не указан (значение NULL), что вызывает ошибку при попытке применить ограничение."
+        },
+        {
+          "id": "1556",
+          "type": "choice",
+          "content": {
+            "body": "",
+            "multi": false,
+            "options": [
+              "CREATE INDEX idx_students_name ON students(name);",
+              "CREATE INDEX idx_students_name ON students(grade);",
+              "CREATE UNIQUE INDEX idx_students_name ON students(email);",
+              "CREATE INDEX idx_students_name ON students(name, city);"
+            ],
+            "question": "Запрос WHERE name = 'Анна' по таблице students часто выполняется и медленно работает. Какой индекс создать?"
+          },
+          "questions": [
+            {
+              "question": "Запрос WHERE name = 'Анна' по таблице students часто выполняется и медленно работает. Какой индекс создать?",
+              "options": [
+                "CREATE INDEX idx_students_name ON students(name);",
+                "CREATE INDEX idx_students_name ON students(grade);",
+                "CREATE UNIQUE INDEX idx_students_name ON students(email);",
+                "CREATE INDEX idx_students_name ON students(name, city);"
+              ],
+              "multi": false,
+              "answers": [
+                "CREATE INDEX idx_students_name ON students(name);"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1572",
+          "type": "series",
+          "content": {
+            "questions": [
+              {
+                "multi": false,
+                "options": [
+                  "NOT NULL",
+                  "UNIQUE",
+                  "CHECK",
+                  "DEFAULT"
+                ],
+                "question": "Какое ограничение запрещает повторы email?"
+              },
+              {
+                "multi": false,
+                "options": [
+                  "Уникальности значения",
+                  "Ссылки на строку другой таблицы",
+                  "Ускорения запросов",
+                  "Автоинкремента"
+                ],
+                "question": "FOREIGN KEY нужен для..."
+              },
+              {
+                "multi": false,
+                "options": [
+                  "Очищает значения",
+                  "Удаляет столбец необратимо",
+                  "Прячет столбец",
+                  "Меняет тип"
+                ],
+                "question": "Что делает ALTER TABLE ... DROP COLUMN phone?"
+              },
+              {
+                "multi": false,
+                "options": [
+                  "Для бэкапов",
+                  "Для версионируемого изменения схемы",
+                  "Для индексов",
+                  "Для сортировки"
+                ],
+                "question": "Зачем нужны миграции?"
+              }
+            ],
+            "threshold": 3
+          },
+          "questions": [
+            {
+              "question": "Какое ограничение запрещает повторы email?",
+              "options": [
+                "NOT NULL",
+                "UNIQUE",
+                "CHECK",
+                "DEFAULT"
+              ],
+              "multi": false,
+              "answers": [
+                "UNIQUE"
+              ]
+            },
+            {
+              "question": "FOREIGN KEY нужен для...",
+              "options": [
+                "Уникальности значения",
+                "Ссылки на строку другой таблицы",
+                "Ускорения запросов",
+                "Автоинкремента"
+              ],
+              "multi": false,
+              "answers": [
+                "Ссылки на строку другой таблицы"
+              ]
+            },
+            {
+              "question": "Что делает ALTER TABLE ... DROP COLUMN phone?",
+              "options": [
+                "Очищает значения",
+                "Удаляет столбец необратимо",
+                "Прячет столбец",
+                "Меняет тип"
+              ],
+              "multi": false,
+              "answers": [
+                "Удаляет столбец необратимо"
+              ]
+            },
+            {
+              "question": "Зачем нужны миграции?",
+              "options": [
+                "Для бэкапов",
+                "Для версионируемого изменения схемы",
+                "Для индексов",
+                "Для сортировки"
+              ],
+              "multi": false,
+              "answers": [
+                "Для версионируемого изменения схемы"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1574",
+          "type": "series",
+          "content": {
+            "questions": [
+              {
+                "multi": false,
+                "options": [
+                  "Все дубли строк",
+                  "Зависимости столбец-от-столбца",
+                  "Все NULL",
+                  "Составные ключи"
+                ],
+                "question": "3НФ требует убрать..."
+              },
+              {
+                "multi": false,
+                "options": [
+                  "Ошибка проектирования",
+                  "Намеренные дубли ради скорости чтения",
+                  "Удаление таблиц",
+                  "Преобразование типов"
+                ],
+                "question": "Денормализация - это..."
+              },
+              {
+                "multi": false,
+                "options": [
+                  "Одной таблицей",
+                  "Связующей таблицей с двумя FK",
+                  "Представлением",
+                  "Индексом"
+                ],
+                "question": "Связь M:N в SQL реализуется..."
+              },
+              {
+                "multi": false,
+                "options": [
+                  "Данные строк",
+                  "Сущности, атрибуты и связи",
+                  "Индексы",
+                  "План запроса"
+                ],
+                "question": "ER-диаграмма показывает..."
+              }
+            ],
+            "threshold": 3
+          },
+          "questions": [
+            {
+              "question": "3НФ требует убрать...",
+              "options": [
+                "Все дубли строк",
+                "Зависимости столбец-от-столбца",
+                "Все NULL",
+                "Составные ключи"
+              ],
+              "multi": false,
+              "answers": [
+                "Зависимости столбец-от-столбца"
+              ]
+            },
+            {
+              "question": "Денормализация - это...",
+              "options": [
+                "Ошибка проектирования",
+                "Намеренные дубли ради скорости чтения",
+                "Удаление таблиц",
+                "Преобразование типов"
+              ],
+              "multi": false,
+              "answers": [
+                "Намеренные дубли ради скорости чтения"
+              ]
+            },
+            {
+              "question": "Связь M:N в SQL реализуется...",
+              "options": [
+                "Одной таблицей",
+                "Связующей таблицей с двумя FK",
+                "Представлением",
+                "Индексом"
+              ],
+              "multi": false,
+              "answers": [
+                "Связующей таблицей с двумя FK"
+              ]
+            },
+            {
+              "question": "ER-диаграмма показывает...",
+              "options": [
+                "Данные строк",
+                "Сущности, атрибуты и связи",
+                "Индексы",
+                "План запроса"
+              ],
+              "multi": false,
+              "answers": [
+                "Сущности, атрибуты и связи"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1557",
+          "type": "choice",
+          "content": {
+            "body": "",
+            "multi": false,
+            "options": [
+              "На столбце grade нет индекса - создать индекс по grade",
+              "Seq Scan всегда быстрее индекса - ничего делать не нужно",
+              "Нужно переписать SELECT name, grade на SELECT *",
+              "Таблица повреждена - выполнить VACUUM FULL"
+            ],
+            "question": "EXPLAIN показал Seq Scan для SELECT name, grade FROM students WHERE grade >= 85 на большой таблице. Вероятная причина и действие?"
+          },
+          "questions": [
+            {
+              "question": "EXPLAIN показал Seq Scan для SELECT name, grade FROM students WHERE grade >= 85 на большой таблице. Вероятная причина и действие?",
+              "options": [
+                "На столбце grade нет индекса - создать индекс по grade",
+                "Seq Scan всегда быстрее индекса - ничего делать не нужно",
+                "Нужно переписать SELECT name, grade на SELECT *",
+                "Таблица повреждена - выполнить VACUUM FULL"
+              ],
+              "multi": false,
+              "answers": [
+                "На столбце grade нет индекса - создать индекс по grade"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1573",
+          "type": "series",
+          "content": {
+            "questions": [
+              {
+                "multi": false,
+                "options": [
+                  "WHERE name = 'Анна'",
+                  "WHERE LOWER(name) = 'анна'",
+                  "JOIN по FK",
+                  "ORDER BY name"
+                ],
+                "question": "Когда индекс БЕСПОЛЕЗЕН?"
+              },
+              {
+                "multi": false,
+                "options": [
+                  "Данные результата",
+                  "План выполнения запроса",
+                  "Ошибки синтаксиса",
+                  "Размер таблицы"
+                ],
+                "question": "Что показывает EXPLAIN?"
+              },
+              {
+                "multi": false,
+                "options": [
+                  "Проблема",
+                  "Норма: Seq Scan дешевле",
+                  "Ошибка планировщика",
+                  "Повод создать индекс"
+                ],
+                "question": "Seq Scan на таблице 12 строк - это..."
+              },
+              {
+                "multi": false,
+                "options": [
+                  "Один запрос с лимитом",
+                  "Запрос в цикле: список + по запросу на элемент",
+                  "Ошибка JOIN",
+                  "Вид индекса"
+                ],
+                "question": "Что такое N+1 запрос?"
+              }
+            ],
+            "threshold": 3
+          },
+          "questions": [
+            {
+              "question": "Когда индекс БЕСПОЛЕЗЕН?",
+              "options": [
+                "WHERE name = 'Анна'",
+                "WHERE LOWER(name) = 'анна'",
+                "JOIN по FK",
+                "ORDER BY name"
+              ],
+              "multi": false,
+              "answers": [
+                "WHERE LOWER(name) = 'анна'"
+              ]
+            },
+            {
+              "question": "Что показывает EXPLAIN?",
+              "options": [
+                "Данные результата",
+                "План выполнения запроса",
+                "Ошибки синтаксиса",
+                "Размер таблицы"
+              ],
+              "multi": false,
+              "answers": [
+                "План выполнения запроса"
+              ]
+            },
+            {
+              "question": "Seq Scan на таблице 12 строк - это...",
+              "options": [
+                "Проблема",
+                "Норма: Seq Scan дешевле",
+                "Ошибка планировщика",
+                "Повод создать индекс"
+              ],
+              "multi": false,
+              "answers": [
+                "Норма: Seq Scan дешевле"
+              ]
+            },
+            {
+              "question": "Что такое N+1 запрос?",
+              "options": [
+                "Один запрос с лимитом",
+                "Запрос в цикле: список + по запросу на элемент",
+                "Ошибка JOIN",
+                "Вид индекса"
+              ],
+              "multi": false,
+              "answers": [
+                "Запрос в цикле: список + по запросу на элемент"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1503",
+          "type": "choice",
+          "content": {
+            "body": "",
+            "multi": false,
+            "options": [
+              "Отменяет транзакцию",
+              "Сохраняет все изменения навсегда",
+              "Запускает новую транзакцию",
+              "Удаляет таблицу"
+            ],
+            "question": "Что делает COMMIT?"
+          },
+          "questions": [
+            {
+              "question": "Что делает COMMIT?",
+              "options": [
+                "Отменяет транзакцию",
+                "Сохраняет все изменения навсегда",
+                "Запускает новую транзакцию",
+                "Удаляет таблицу"
+              ],
+              "multi": false,
+              "answers": [
+                "Сохраняет все изменения навсегда"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1504",
+          "type": "choice",
+          "content": {
+            "body": "",
+            "multi": false,
+            "options": [
+              "Всегда после COMMIT",
+              "Только при ошибке внутри транзакции",
+              "При любом запросе",
+              "Только в конце сессии"
+            ],
+            "question": "Когда нужен ROLLBACK?"
+          },
+          "questions": [
+            {
+              "question": "Когда нужен ROLLBACK?",
+              "options": [
+                "Всегда после COMMIT",
+                "Только при ошибке внутри транзакции",
+                "При любом запросе",
+                "Только в конце сессии"
+              ],
+              "multi": false,
+              "answers": [
+                "Только при ошибке внутри транзакции"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1507",
+          "type": "choice",
+          "content": {
+            "body": "",
+            "multi": false,
+            "options": [
+              "READ UNCOMMITTED",
+              "READ COMMITTED",
+              "REPEATABLE READ",
+              "SERIALIZABLE"
+            ],
+            "question": "Какой уровень изоляции по умолчанию в PostgreSQL?"
+          },
+          "questions": [
+            {
+              "question": "Какой уровень изоляции по умолчанию в PostgreSQL?",
+              "options": [
+                "READ UNCOMMITTED",
+                "READ COMMITTED",
+                "REPEATABLE READ",
+                "SERIALIZABLE"
+              ],
+              "multi": false,
+              "answers": [
+                "READ COMMITTED"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1508",
+          "type": "choice",
+          "content": {
+            "body": "",
+            "multi": false,
+            "options": [
+              "Чтение данных до COMMIT другой транзакции",
+              "Чтение данных после COMMIT",
+              "Чтение пустой таблицы",
+              "Чтение с ошибкой"
+            ],
+            "question": "Что такое \"грязное чтение\" (dirty read)?"
+          },
+          "questions": [
+            {
+              "question": "Что такое \"грязное чтение\" (dirty read)?",
+              "options": [
+                "Чтение данных до COMMIT другой транзакции",
+                "Чтение данных после COMMIT",
+                "Чтение пустой таблицы",
+                "Чтение с ошибкой"
+              ],
+              "multi": false,
+              "answers": [
+                "Чтение данных до COMMIT другой транзакции"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1510",
+          "type": "choice",
+          "content": {
+            "body": "",
+            "multi": false,
+            "options": [
+              "Ждёт бесконечно",
+              "Отменяет обе транзакции",
+              "Отменяет одну транзакцию (самую молодую)",
+              "Удаляет заблокированные строки"
+            ],
+            "question": "Что делает PostgreSQL при обнаружении deadlock?"
+          },
+          "questions": [
+            {
+              "question": "Что делает PostgreSQL при обнаружении deadlock?",
+              "options": [
+                "Ждёт бесконечно",
+                "Отменяет обе транзакции",
+                "Отменяет одну транзакцию (самую молодую)",
+                "Удаляет заблокированные строки"
+              ],
+              "multi": false,
+              "answers": [
+                "Отменяет одну транзакцию (самую молодую)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1576",
+          "type": "series",
+          "content": {
+            "questions": [
+              {
+                "multi": false,
+                "options": [
+                  "READ UNCOMMITTED",
+                  "READ COMMITTED",
+                  "REPEATABLE READ",
+                  "SERIALIZABLE"
+                ],
+                "question": "Уровень изоляции по умолчанию в PostgreSQL?"
+              },
+              {
+                "multi": false,
+                "options": [
+                  "Чтение после COMMIT",
+                  "Чтение незакоммиченных данных",
+                  "Чтение NULL",
+                  "Чтение с ошибкой"
+                ],
+                "question": "Грязное чтение - это..."
+              },
+              {
+                "multi": false,
+                "options": [
+                  "Медленный запрос",
+                  "Циклическое ожидание блокировок",
+                  "Потеря данных",
+                  "Ошибка синтаксиса"
+                ],
+                "question": "Deadlock - это..."
+              },
+              {
+                "multi": false,
+                "options": [
+                  "Ждёт бесконечно",
+                  "Отменяет одну из транзакций",
+                  "Отменяет обе",
+                  "Удаляет строки"
+                ],
+                "question": "При обнаружении deadlock PostgreSQL..."
+              }
+            ],
+            "threshold": 3
+          },
+          "questions": [
+            {
+              "question": "Уровень изоляции по умолчанию в PostgreSQL?",
+              "options": [
+                "READ UNCOMMITTED",
+                "READ COMMITTED",
+                "REPEATABLE READ",
+                "SERIALIZABLE"
+              ],
+              "multi": false,
+              "answers": [
+                "READ COMMITTED"
+              ]
+            },
+            {
+              "question": "Грязное чтение - это...",
+              "options": [
+                "Чтение после COMMIT",
+                "Чтение незакоммиченных данных",
+                "Чтение NULL",
+                "Чтение с ошибкой"
+              ],
+              "multi": false,
+              "answers": [
+                "Чтение незакоммиченных данных"
+              ]
+            },
+            {
+              "question": "Deadlock - это...",
+              "options": [
+                "Медленный запрос",
+                "Циклическое ожидание блокировок",
+                "Потеря данных",
+                "Ошибка синтаксиса"
+              ],
+              "multi": false,
+              "answers": [
+                "Циклическое ожидание блокировок"
+              ]
+            },
+            {
+              "question": "При обнаружении deadlock PostgreSQL...",
+              "options": [
+                "Ждёт бесконечно",
+                "Отменяет одну из транзакций",
+                "Отменяет обе",
+                "Удаляет строки"
+              ],
+              "multi": false,
+              "answers": [
+                "Отменяет одну из транзакций"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1908",
+          "type": "branch",
+          "content": {
+            "instruction": "Выберите правильный путь решения задачи на SQL: нужно получить имена студентов, у которых есть хотя бы одна оценка 90 и выше. Проходите по узлам дерева, выбирая вариант, который точнее соответствует рекомендациям из текста. В конце вы получите оценку своего маршрута.",
+            "leaves": {
+              "leaf_bad_in": {
+                "text": "Неверно: IN не всегда лучший выбор. В случае проверки наличия EXISTS обычно предпочтительнее из-за раннего выхода и устойчивости к NULL."
+              },
+              "leaf_bad_join": {
+                "text": "Неверно: утверждение «JOIN всегда медленнее» без EXPLAIN-проверки — распространённая ошибка. Планировщик может переписать запрос, и выбор должен опираться на формулировку задачи и план выполнения."
+              },
+              "leaf_good": {
+                "text": "Верно! EXISTS точно выражает проверку наличия, не даёт дублей и останавливается на первом совпадении. Это рекомендованный выбор для данной формулировки."
+              },
+              "leaf_join": {
+                "text": "Верно! Если нужны столбцы из обеих таблиц, JOIN — естественный выбор. В этой задаче нужны только имена, но вы правильно проверили условие."
+              },
+              "leaf_partial_distinct": {
+                "text": "Частично верно: EXISTS действительно не даёт дублей, но вы ошиблись в объяснении — DISTINCT не нужен. EXISTS уже проверяет наличие без размножения строк."
+              },
+              "leaf_partial_in": {
+                "text": "Частично верно: IN может работать, но в тексте подчёркнута устойчивость EXISTS к NULL и ранний выход. Для проверки наличия EXISTS предпочтительнее."
+              },
+              "leaf_partial_join": {
+                "text": "Частично верно: вы указали на проблему дублей, но вывод о DISTINCT как обходном пути верен. Однако для проверки наличия лучше сразу использовать EXISTS."
+              }
+            },
+            "max_depth": 3,
+            "nodes": [
+              {
+                "choices": [
+                  {
+                    "label": "Сначала подумаю, нужны ли столбцы из обеих таблиц",
+                    "next": "need_columns"
+                  },
+                  {
+                    "label": "Сразу напишу JOIN и добавлю DISTINCT на всякий случай",
+                    "next": "join_distinct"
+                  },
+                  {
+                    "label": "Проверю, есть ли в задаче проверка факта наличия",
+                    "next": "check_existence"
+                  }
+                ],
+                "id": "start",
+                "text": "Задача: вывести имена студентов, у которых есть хотя бы одна оценка 90 и выше. С чего начнёте выбор конструкции?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Да, нужны баллы или другие столбцы из grades",
+                    "next": "leaf_join"
+                  },
+                  {
+                    "label": "Нет, только имена студентов",
+                    "next": "check_existence"
+                  }
+                ],
+                "id": "need_columns",
+                "text": "Нужны ли в результате столбцы из таблицы grades (например, баллы или дата)?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "EXISTS с коррелированным подзапросом",
+                    "next": "exists_ok"
+                  },
+                  {
+                    "label": "IN с подзапросом, возвращающим student_id",
+                    "next": "in_choice"
+                  },
+                  {
+                    "label": "JOIN с последующим DISTINCT",
+                    "next": "join_distinct"
+                  }
+                ],
+                "id": "check_existence",
+                "text": "Задача сводится к проверке факта: существует ли хотя бы одна подходящая оценка у студента. Какую конструкцию выберете?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Дублей не будет: EXISTS проверяет наличие и останавливается на первом совпадении",
+                    "next": "leaf_good"
+                  },
+                  {
+                    "label": "Появятся дубли, нужно добавить DISTINCT",
+                    "next": "leaf_partial_distinct"
+                  }
+                ],
+                "id": "exists_ok",
+                "text": "Вы выбрали EXISTS. Что произойдёт с дублями строк, если у студента несколько высоких оценок?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "IN может быть неустойчив к NULL и не даёт раннего выхода так явно, как EXISTS",
+                    "next": "leaf_partial_in"
+                  },
+                  {
+                    "label": "Ничем, это всегда лучший выбор",
+                    "next": "leaf_bad_in"
+                  }
+                ],
+                "id": "in_choice",
+                "text": "Вы выбрали IN с подзапросом. Чем это может быть хуже EXISTS в данном случае?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "JOIN порождает дубли, а DISTINCT — это обходной путь; EXISTS решает задачу изначально без дублей",
+                    "next": "leaf_partial_join"
+                  },
+                  {
+                    "label": "JOIN всегда медленнее подзапроса, даже без проверки плана",
+                    "next": "leaf_bad_join"
+                  }
+                ],
+                "id": "join_distinct",
+                "text": "Вы решили использовать JOIN и DISTINCT. Какая главная проблема у этого подхода для данной задачи?"
+              }
+            ],
+            "review_mode": "ai"
+          },
+          "branchPath": [
+            {
+              "node": "start",
+              "choice": "Проверю, есть ли в задаче проверка факта наличия"
+            },
+            {
+              "node": "check_existence",
+              "choice": "EXISTS с коррелированным подзапросом"
+            },
+            {
+              "node": "exists_ok",
+              "choice": "Дублей не будет: EXISTS проверяет наличие и останавливается на первом совпадении"
+            }
+          ]
+        },
+        {
+          "id": "1912",
+          "type": "branch",
+          "content": {
+            "instruction": "Разберитесь в оконных агрегатах и фреймах. Пройдите по дереву решений: на каждом шаге выбирайте наиболее подходящий вариант. В конце вы получите оценку в зависимости от выбранного маршрута.",
+            "leaves": {
+              "leaf_default_frame": {
+                "text": "Без явного фрейма при ORDER BY по умолчанию берётся накопительный диапазон, но лучше указывать фрейм явно, чтобы избежать неоднозначности."
+              },
+              "leaf_good": {
+                "text": "Верно! LAG(points, 1) OVER (ORDER BY id) возвращает значение предыдущей строки, и разность даёт динамику."
+              },
+              "leaf_groupby": {
+                "text": "GROUP BY свернёт строки, и вы потеряете построчный вывод. Для добавления итога к каждой строке нужен оконный агрегат с OVER."
+              },
+              "leaf_lag_no_order": {
+                "text": "LAG без ORDER BY не гарантирует порядок строк, поэтому 'предыдущая' строка будет случайной. Нужен ORDER BY id."
+              },
+              "leaf_lead": {
+                "text": "LEAD возвращает значение следующей строки, а не предыдущей. Для предыдущей нужен LAG."
+              },
+              "leaf_no_partition": {
+                "text": "SUM(points) OVER () посчитает общую сумму по всей таблице, а не по курсу. Нужен PARTITION BY course_id."
+              },
+              "leaf_wrong_frame": {
+                "text": "Фрейм ROWS 2 PRECEDING даёт скользящее окно из текущей и двух предыдущих строк, а не накопительный итог с начала. Для накопительного итога нужен UNBOUNDED PRECEDING."
+              }
+            },
+            "max_depth": 3,
+            "nodes": [
+              {
+                "choices": [
+                  {
+                    "label": "SUM(points) OVER (PARTITION BY course_id)",
+                    "next": "q2"
+                  },
+                  {
+                    "label": "SUM(points) GROUP BY course_id",
+                    "next": "leaf_groupby"
+                  },
+                  {
+                    "label": "SUM(points) OVER ()",
+                    "next": "leaf_no_partition"
+                  }
+                ],
+                "id": "start",
+                "text": "Перед вами задача: для каждой строки таблицы grades (оценки студентов) нужно добавить столбец с суммой баллов по курсу, к которому относится студент, не сворачивая строки. Какой конструкцией SQL вы воспользуетесь?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW",
+                    "next": "q3"
+                  },
+                  {
+                    "label": "ROWS 2 PRECEDING",
+                    "next": "leaf_wrong_frame"
+                  },
+                  {
+                    "label": "Не указывать фрейм, оставить только ORDER BY id",
+                    "next": "leaf_default_frame"
+                  }
+                ],
+                "id": "q2",
+                "text": "Вы добавили оконный SUM с PARTITION BY course_id. Теперь нужно посчитать накопительный итог баллов по порядку id (running_total). Какой фрейм указать?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "points - LAG(points, 1) OVER (ORDER BY id)",
+                    "next": "leaf_good"
+                  },
+                  {
+                    "label": "points - LEAD(points, 1) OVER (ORDER BY id)",
+                    "next": "leaf_lead"
+                  },
+                  {
+                    "label": "points - LAG(points, 1) OVER ()",
+                    "next": "leaf_lag_no_order"
+                  }
+                ],
+                "id": "q3",
+                "text": "Теперь нужно вычислить разницу между текущим баллом и баллом предыдущей строки (по id). Какой приём использовать?"
+              }
+            ],
+            "review_mode": "ai"
+          },
+          "branchPath": [
+            {
+              "node": "start",
+              "choice": "SUM(points) OVER (PARTITION BY course_id)"
+            },
+            {
+              "node": "q2",
+              "choice": "ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW"
+            },
+            {
+              "node": "q3",
+              "choice": "points - LAG(points, 1) OVER (ORDER BY id)"
+            }
+          ]
+        },
+        {
+          "id": "1914",
+          "type": "branch",
+          "content": {
+            "instruction": "Пройдите по дереву решений, выбирая подходящие варианты, чтобы определить, когда и как использовать RETURNING в SQL-запросах. В конце вы получите оценку в зависимости от выбранного маршрута.",
+            "leaves": {
+              "bad_delete": {
+                "text": "Неверно. Раздельные SELECT и DELETE могут привести к несогласованности. Используйте DELETE ... RETURNING."
+              },
+              "bad_insert": {
+                "text": "Неверно. Два запроса (INSERT и SELECT) создают гонку и менее эффективны. Используйте INSERT ... RETURNING."
+              },
+              "bad_update": {
+                "text": "Неверно. RETURNING возвращает все строки, затронутые UPDATE, а не только первую."
+              },
+              "good_delete": {
+                "text": "Верно! DELETE ... RETURNING позволяет получить удалённые строки и сразу передать их в архив."
+              },
+              "good_insert": {
+                "text": "Верно! INSERT ... RETURNING id позволяет получить id новой записи без дополнительного запроса."
+              },
+              "good_update": {
+                "text": "Верно! При UPDATE с RETURNING важно контролировать WHERE, чтобы не вернуть лишние строки."
+              },
+              "no_returning": {
+                "text": "Вы отказались от RETURNING. Это допустимо, но вы теряете возможность сразу получить изменённые данные и можете столкнуться с гонкой чтения."
+              },
+              "select_leaf": {
+                "text": "RETURNING работает только с модифицирующими запросами (INSERT, UPDATE, DELETE). Для SELECT он не применяется."
+              }
+            },
+            "max_depth": 4,
+            "nodes": [
+              {
+                "choices": [
+                  {
+                    "label": "SELECT",
+                    "next": "select_leaf"
+                  },
+                  {
+                    "label": "INSERT, UPDATE или DELETE",
+                    "next": "modify"
+                  }
+                ],
+                "id": "start",
+                "text": "Вы пишете SQL-запрос. Вам нужно получить данные из базы. Какой тип запроса вы используете?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Да, нужно узнать, какие строки были изменены или вставлены",
+                    "next": "returning"
+                  },
+                  {
+                    "label": "Нет, достаточно знать количество затронутых строк",
+                    "next": "no_returning"
+                  }
+                ],
+                "id": "modify",
+                "text": "Вы используете модифицирующий запрос. Нужно ли вам получить информацию о затронутых строках?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "INSERT",
+                    "next": "insert_case"
+                  },
+                  {
+                    "label": "UPDATE",
+                    "next": "update_case"
+                  },
+                  {
+                    "label": "DELETE",
+                    "next": "delete_case"
+                  }
+                ],
+                "id": "returning",
+                "text": "Вы решили использовать RETURNING. Какой оператор вы применяете?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Использую INSERT ... RETURNING id",
+                    "next": "good_insert"
+                  },
+                  {
+                    "label": "Выполню INSERT, затем отдельный SELECT для получения id",
+                    "next": "bad_insert"
+                  }
+                ],
+                "id": "insert_case",
+                "text": "Вы вставляете новую запись и хотите сразу получить её id. Что вы сделаете?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Проверить, что WHERE ограничивает нужные строки, иначе вернётся весь набор",
+                    "next": "good_update"
+                  },
+                  {
+                    "label": "RETURNING вернёт только первую обновлённую строку",
+                    "next": "bad_update"
+                  }
+                ],
+                "id": "update_case",
+                "text": "Вы обновляете несколько строк. Что нужно учесть при использовании RETURNING?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Использовать DELETE ... RETURNING и вставить результат в архив",
+                    "next": "good_delete"
+                  },
+                  {
+                    "label": "Сначала сделать SELECT, потом DELETE",
+                    "next": "bad_delete"
+                  }
+                ],
+                "id": "delete_case",
+                "text": "Вы удаляете строки и хотите сохранить их в архив. Как поступить?"
+              }
+            ],
+            "review_mode": "ai"
+          },
+          "branchPath": [
+            {
+              "node": "start",
+              "choice": "INSERT, UPDATE или DELETE"
+            },
+            {
+              "node": "modify",
+              "choice": "Да, нужно узнать, какие строки были изменены или вставлены"
+            },
+            {
+              "node": "returning",
+              "choice": "INSERT"
+            },
+            {
+              "node": "insert_case",
+              "choice": "Использую INSERT ... RETURNING id"
+            }
+          ]
+        },
+        {
+          "id": "1913",
+          "type": "branch",
+          "content": {
+            "instruction": "Разберитесь в работе команды INSERT в PostgreSQL. Прочитайте сценарий и на каждом шаге выбирайте действие, которое корректно добавляет данные и не нарушает ограничения схемы. Помните про явный список столбцов, порядок значений, пакетную вставку, RETURNING и различие NULL и пустой строки.",
+            "leaves": {
+              "leaf_empty_phone_bad": {
+                "text": "NULL и пустая строка — разное: NULL означает «нет данных», '' — «пустая строка записана». В данной схеме отсутствие телефона — это NULL."
+              },
+              "leaf_empty_phone_partial": {
+                "text": "Различие NULL и пустой строки вы поняли верно, но в phone лучше поставить NULL, если данных нет: IS NULL тогда корректно найдёт таких студентов."
+              },
+              "leaf_no_cols_bad": {
+                "text": "Вставка без списка столбцов с указанием id ненадёжна: SERIAL сам присваивает id, а при добавлении столбца в схему запрос сломается. Правильно — явный список столбцов без id."
+              },
+              "leaf_no_cols_good": {
+                "text": "Это неверно: вставка без списка столбцов с указанием id может конфликтовать с SERIAL и ломается при изменении схемы. Нужен явный список столбцов."
+              },
+              "leaf_no_returning_partial": {
+                "text": "Вставка выполнится, но вы не узнаете id сразу. Лучше добавить RETURNING id, name — это вернёт вставленные строки без отдельного SELECT."
+              },
+              "leaf_returning_good": {
+                "text": "Верно! RETURNING id, name возвращает вставленные строки и присвоенные id без отдельного SELECT. Запрос построен корректно: явный список столбцов, NULL для отсутствующего телефона, пакетная вставка и RETURNING."
+              },
+              "leaf_two_inserts_partial": {
+                "text": "Два отдельных INSERT сработают, но это не пакетная вставка. Эффективнее и правильнее — один INSERT ... VALUES с несколькими наборами значений через запятую."
+              },
+              "leaf_wrong_order_bad": {
+                "text": "При явном списке столбцов значения должны идти строго в том же порядке. Иначе типы «поедут» или сработают ограничения — INSERT упадёт."
+              },
+              "leaf_wrong_order_good": {
+                "text": "PostgreSQL не сопоставляет значения по смыслу: порядок VALUES должен совпадать с порядком столбцов в списке."
+              }
+            },
+            "max_depth": 5,
+            "nodes": [
+              {
+                "choices": [
+                  {
+                    "label": "Укажу явный список столбцов без id и передам значения в том же порядке",
+                    "next": "explicit_cols"
+                  },
+                  {
+                    "label": "Вставлю без списка столбцов, перечислив все значения подряд, включая id",
+                    "next": "no_cols"
+                  },
+                  {
+                    "label": "Укажу явный список столбцов, но перепутаю порядок значений относительно списка",
+                    "next": "wrong_order"
+                  }
+                ],
+                "id": "start",
+                "text": "Вы готовите запрос на добавление нового студента в таблицу students. В схеме есть столбцы: id (SERIAL), name, email, city, group_number, grade, phone, birth_date. Как построите запрос?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "NULL — данных нет",
+                    "next": "null_phone"
+                  },
+                  {
+                    "label": "Пустую строку '' — так надёжнее",
+                    "next": "empty_phone"
+                  }
+                ],
+                "id": "explicit_cols",
+                "text": "Вы выбрали явный список столбцов. Теперь нужно заполнить телефон. У студента телефона нет. Какое значение поставить в phone?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Скорее всего, ошибка: id присваивается SERIAL, а ручное значение может конфликтовать; при изменении схемы запрос сломается",
+                    "next": "leaf_no_cols_bad"
+                  },
+                  {
+                    "label": "Всё сработает идеально, это рекомендуемая форма",
+                    "next": "leaf_no_cols_good"
+                  }
+                ],
+                "id": "no_cols",
+                "text": "Запрос без списка столбцов с указанием id. Что произойдёт при выполнении?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Типы «поедут»: значения попадут не в те столбцы, возможна ошибка ограничений",
+                    "next": "leaf_wrong_order_bad"
+                  },
+                  {
+                    "label": "PostgreSQL сам сопоставит значения по смыслу",
+                    "next": "leaf_wrong_order_good"
+                  }
+                ],
+                "id": "wrong_order",
+                "text": "Порядок значений не совпадает со списком столбцов. К чему это приведёт?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Один INSERT ... VALUES с двумя наборами значений через запятую",
+                    "next": "multi_rows"
+                  },
+                  {
+                    "label": "Два отдельных INSERT в отдельных транзакциях",
+                    "next": "leaf_two_inserts_partial"
+                  }
+                ],
+                "id": "null_phone",
+                "text": "Телефон оставлен как NULL. Теперь нужно добавить сразу двух студентов одним запросом. Как это сделать?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "NULL означает «нет данных», а '' — «пустая строка записана»; IS NULL найдёт только NULL",
+                    "next": "leaf_empty_phone_partial"
+                  },
+                  {
+                    "label": "Это одно и то же, разницы нет",
+                    "next": "leaf_empty_phone_bad"
+                  }
+                ],
+                "id": "empty_phone",
+                "text": "Вы записали пустую строку в phone. Чем это отличается от NULL в данной схеме?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "RETURNING id, name",
+                    "next": "leaf_returning_good"
+                  },
+                  {
+                    "label": "Ничего, id можно потом узнать запросом SELECT",
+                    "next": "leaf_no_returning_partial"
+                  }
+                ],
+                "id": "multi_rows",
+                "text": "Пакетная вставка двух студентов выполнена. Вы хотите сразу узнать присвоенные id, не делая отдельный SELECT. Что добавите?"
+              }
+            ],
+            "review_mode": "ai"
+          },
+          "branchPath": [
+            {
+              "node": "start",
+              "choice": "Укажу явный список столбцов без id и передам значения в том же порядке"
+            },
+            {
+              "node": "explicit_cols",
+              "choice": "NULL — данных нет"
+            },
+            {
+              "node": "null_phone",
+              "choice": "Один INSERT ... VALUES с двумя наборами значений через запятую"
+            },
+            {
+              "node": "multi_rows",
+              "choice": "RETURNING id, name"
+            }
+          ]
+        },
+        {
+          "id": "1915",
+          "type": "branch",
+          "content": {
+            "instruction": "Вы — тимлид команды, которая развивает схему учебной базы данных. Ниже описан кейс: нужно выбрать правильную стратегию работы с миграциями. Проходите по дереву решений, выбирая один вариант на каждом шаге. В конце вы получите оценку выбранного маршрута.",
+            "leaves": {
+              "leaf_drift": {
+                "text": "Ручной ALTER без миграции создаёт дрейф окружений: реальную схему прода никто не знает, а развёртывание с нуля даёт другой результат. Это нарушает воспроизводимость."
+              },
+              "leaf_edit_applied": {
+                "text": "Править уже применённую миграцию нельзя: у коллег выполнится другая версия файла, и журнал миграций разойдётся с реальностью. Исправление оформляют новой миграцией."
+              },
+              "leaf_late_fix": {
+                "text": "Вы осознали проблему и оформили изменение миграцией, но дрейф уже возник: окружения какое-то время расходились. Лучше было сразу менять схему только миграциями."
+              },
+              "leaf_new_migration": {
+                "text": "Верно: применённую миграцию не трогают, а исправление оформляют новой миграцией с парой up/down. Так сохраняются история, воспроизводимость и возможность отката."
+              },
+              "leaf_no_down": {
+                "text": "Up-скрипт есть, но без down откат невозможен. Миграция должна содержать пару up/down, иначе вы теряете одно из ключевых преимуществ — возможность отката."
+              }
+            },
+            "max_depth": 5,
+            "nodes": [
+              {
+                "choices": [
+                  {
+                    "label": "Согласиться: быстрее и проще",
+                    "next": "manual_alter"
+                  },
+                  {
+                    "label": "Отказаться и оформить изменение миграцией",
+                    "next": "migration_choice"
+                  }
+                ],
+                "id": "start",
+                "text": "Коллега предлагает быстро поменять схему на проде: вручную выполнить ALTER TABLE через консоль «на пять секунд», чтобы не возиться с миграциями. Ваши действия?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Оставить как есть: схема на проде «главная»",
+                    "next": "leaf_drift"
+                  },
+                  {
+                    "label": "Задним числом оформить изменение миграцией и привести окружения к единому виду",
+                    "next": "leaf_late_fix"
+                  }
+                ],
+                "id": "manual_alter",
+                "text": "Вы выполнили ручной ALTER на проде. Через месяц новый разработчик разворачивает базу с нуля и получает другую схему. Что делаете теперь?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Только up-скрипт: откат всё равно не нужен",
+                    "next": "leaf_no_down"
+                  },
+                  {
+                    "label": "Пару up и down: применить и откатить",
+                    "next": "down_ready"
+                  }
+                ],
+                "id": "migration_choice",
+                "text": "Вы решили оформить изменение миграцией. Какой набор файлов создаёте?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Исправить применённую миграцию на месте",
+                    "next": "leaf_edit_applied"
+                  },
+                  {
+                    "label": "Не трогать применённую миграцию, выпустить новую",
+                    "next": "leaf_new_migration"
+                  }
+                ],
+                "id": "down_ready",
+                "text": "У миграции есть up и down. Коллега замечает, что в уже применённой миграции 002_add_phone.sql нашлась опечатка, и предлагает просто исправить этот файл. Ваш ответ?"
+              }
+            ],
+            "review_mode": "ai"
+          },
+          "branchPath": [
+            {
+              "node": "start",
+              "choice": "Отказаться и оформить изменение миграцией"
+            },
+            {
+              "node": "migration_choice",
+              "choice": "Пару up и down: применить и откатить"
+            },
+            {
+              "node": "down_ready",
+              "choice": "Не трогать применённую миграцию, выпустить новую"
+            }
+          ]
+        },
+        {
+          "id": "1904",
+          "type": "branch",
+          "content": {
+            "instruction": "Представьте, что вы проектируете схему базы данных для интернет-магазина. Изначально все данные (заказы, клиенты, товары) хранятся в одной большой таблице. Вам нужно решить, как нормализовать эту схему, чтобы избежать аномалий и дублирования. Пройдите по дереву решений, выбирая подходящие варианты. В каждом узле выберите один из предложенных вариантов. В конце вы получите оценку вашего решения.",
+            "leaves": {
+              "final_bad": {
+                "text": "К сожалению, вы не устранили нарушения нормальных форм. Данные остались дублированными или неатомарными. Вернитесь к началу и попробуйте снова."
+              },
+              "final_good": {
+                "text": "Отлично! Вы правильно нормализовали схему: создали таблицы customers, products и order_items. Каждый факт хранится один раз, связи через внешние ключи. Это соответствует 3НФ."
+              },
+              "final_partial": {
+                "text": "Частично верно. Вы вынесли некоторые данные, но не до конца нормализовали. Например, оставили price в orders, что нарушает 3НФ. Рекомендуется вынести цену в products."
+              },
+              "partial_ok": {
+                "text": "Вы выполнили только 1НФ, но не пошли дальше. Этого недостаточно: остаются дубли клиентов и зависимость цены от товара. Нужно продолжить нормализацию."
+              }
+            },
+            "max_depth": 5,
+            "nodes": [
+              {
+                "choices": [
+                  {
+                    "label": "В ячейке product перечислено несколько товаров через запятую",
+                    "next": "nf1_check"
+                  },
+                  {
+                    "label": "Столбцы customer_name и customer_email дублируются для каждого заказа",
+                    "next": "nf2_check"
+                  },
+                  {
+                    "label": "Столбец price зависит от product, а не от ключа заказа",
+                    "next": "nf3_check"
+                  }
+                ],
+                "id": "start",
+                "text": "В таблице заказов есть столбцы: order_id, customer_name, customer_email, product, price, quantity. Какое нарушение нормальной формы вы видите в первую очередь?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Разбить каждую строку с несколькими товарами на несколько строк, по одному товару в каждой",
+                    "next": "nf1_fix"
+                  },
+                  {
+                    "label": "Оставить как есть, но добавить проверку на запятые",
+                    "next": "nf1_bad"
+                  },
+                  {
+                    "label": "Создать отдельный столбец для каждого возможного товара",
+                    "next": "nf1_bad"
+                  }
+                ],
+                "id": "nf1_check",
+                "text": "Вы заметили, что в одной ячейке может быть список товаров. Это нарушение 1НФ. Что нужно сделать, чтобы привести таблицу к 1НФ?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Вынести данные о клиентах в отдельную таблицу customers",
+                    "next": "nf2_fix"
+                  },
+                  {
+                    "label": "Вынести данные о товарах в отдельную таблицу products",
+                    "next": "nf3_fix"
+                  },
+                  {
+                    "label": "Оставить как есть, ведь 1НФ уже выполнена",
+                    "next": "partial_ok"
+                  }
+                ],
+                "id": "nf1_fix",
+                "text": "Вы разбили строки, теперь каждый товар в отдельной строке. Но остались дубли клиентов и зависимость цены от товара. Какое следующее действие?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Да, это частичная зависимость от составного ключа (order_id, product)",
+                    "next": "nf2_fix"
+                  },
+                  {
+                    "label": "Нет, это транзитивная зависимость, нарушение 3НФ",
+                    "next": "nf3_check"
+                  },
+                  {
+                    "label": "Нет, это просто дублирование, не связанное с нормальными формами",
+                    "next": "nf2_bad"
+                  }
+                ],
+                "id": "nf2_check",
+                "text": "Вы заметили, что customer_name и customer_email повторяются для каждого заказа одного клиента. Это нарушение 2НФ?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Да, это транзитивная зависимость: price зависит от product, а product — от ключа",
+                    "next": "nf3_fix"
+                  },
+                  {
+                    "label": "Нет, это частичная зависимость, нарушение 2НФ",
+                    "next": "nf2_fix"
+                  },
+                  {
+                    "label": "Нет, это допустимо, если цена фиксируется на момент заказа",
+                    "next": "nf3_bad"
+                  }
+                ],
+                "id": "nf3_check",
+                "text": "Вы заметили, что price зависит от product, а не от ключа заказа. Это нарушение 3НФ?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "order_id, customer_id, product, price, quantity",
+                    "next": "nf3_fix"
+                  },
+                  {
+                    "label": "order_id, customer_id, created_at",
+                    "next": "nf3_fix"
+                  },
+                  {
+                    "label": "order_id, customer_name, customer_email, product, price, quantity",
+                    "next": "nf2_bad"
+                  }
+                ],
+                "id": "nf2_fix",
+                "text": "Вы вынесли клиентов в отдельную таблицу customers. Какие столбцы должны быть в таблице orders?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Создать таблицу order_items с order_id, product_id, quantity",
+                    "next": "final_good"
+                  },
+                  {
+                    "label": "Добавить в orders столбец product_id и quantity",
+                    "next": "final_partial"
+                  },
+                  {
+                    "label": "Оставить product и price в orders, но добавить product_id",
+                    "next": "final_bad"
+                  }
+                ],
+                "id": "nf3_fix",
+                "text": "Вы вынесли товары в отдельную таблицу products. Как теперь связать заказы и товары?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Данные останутся неатомарными, запросы усложнятся",
+                    "next": "partial_ok"
+                  },
+                  {
+                    "label": "Ничего страшного, главное — нет дублей",
+                    "next": "final_bad"
+                  }
+                ],
+                "id": "nf1_bad",
+                "text": "Вы решили не разбивать строки, а добавить проверку на запятые. Это не устраняет нарушение 1НФ. Что произойдёт?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Вынести клиентов в отдельную таблицу",
+                    "next": "nf2_fix"
+                  },
+                  {
+                    "label": "Вынести товары в отдельную таблицу",
+                    "next": "nf3_fix"
+                  }
+                ],
+                "id": "nf2_bad",
+                "text": "Вы неверно определили нарушение. Дублирование customer_name и customer_email — это частичная зависимость от составного ключа (order_id, product), то есть нарушение 2НФ. Что нужно сделать?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Вынести price в таблицу products",
+                    "next": "nf3_fix"
+                  },
+                  {
+                    "label": "Оставить price в orders, но добавить product_id",
+                    "next": "final_partial"
+                  }
+                ],
+                "id": "nf3_bad",
+                "text": "Вы решили, что price может зависеть от product, если цена фиксируется на момент заказа. Но в исходной таблице price — это текущая цена товара, а не цена заказа. Это нарушение 3НФ. Как исправить?"
+              }
+            ],
+            "review_mode": "ai"
+          },
+          "branchPath": [
+            {
+              "node": "start",
+              "choice": "Столбец price зависит от product, а не от ключа заказа"
+            },
+            {
+              "node": "nf3_check",
+              "choice": "Да, это транзитивная зависимость: price зависит от product, а product — от ключа"
+            },
+            {
+              "node": "nf3_fix",
+              "choice": "Создать таблицу order_items с order_id, product_id, quantity"
+            }
+          ]
+        },
+        {
+          "id": "1899",
+          "type": "branch",
+          "content": {
+            "instruction": "Пройдите по дереву решений и выберите оптимальную стратегию для каждого шага. В конце вы получите оценку выбранного маршрута.",
+            "leaves": {
+              "leaf_bug": {
+                "text": "Ручное обновление без транзакций приводит к рассинхронизации данных. Это классическая ошибка денормализации."
+              },
+              "leaf_good": {
+                "text": "Вы применили денормализацию с обновлением в транзакции и предусмотрели миграцию. Это правильное решение."
+              },
+              "leaf_matview": {
+                "text": "Материализованное представление с refresh — безопасный способ денормализации для чтения. Вы избежали ручных копий."
+              },
+              "leaf_partial": {
+                "text": "Вы обновляете поле в транзакции, но не задумались о пересчёте существующих данных. Возможны расхождения."
+              },
+              "leaf_slow": {
+                "text": "Отчёты остаются медленными, бизнес недоволен. Вы не использовали денормализацию, хотя она была уместна."
+              },
+              "leaf_view": {
+                "text": "VIEW всегда актуален, но для больших данных может быть медленным. Для аналитической витрины это не всегда оптимально."
+              }
+            },
+            "max_depth": 4,
+            "nodes": [
+              {
+                "choices": [
+                  {
+                    "label": "Оставить нормализацию, оптимизировать запросы",
+                    "next": "normalize_keep"
+                  },
+                  {
+                    "label": "Применить денормализацию: добавить дублирующие поля",
+                    "next": "denorm_apply"
+                  }
+                ],
+                "id": "start",
+                "text": "Вы проектируете аналитическую витрину для отчётов. Чтение данных происходит в 100 раз чаще, чем запись. Нормализованная схема требует множества JOIN-ов, и отчёты работают медленно. Ваши действия?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Всё равно оставить как есть",
+                    "next": "leaf_slow"
+                  },
+                  {
+                    "label": "Пересмотреть решение и денормализовать",
+                    "next": "denorm_apply"
+                  }
+                ],
+                "id": "normalize_keep",
+                "text": "Вы решили не менять схему, а оптимизировать запросы (индексы, партиционирование). Но отчёты всё ещё медленные, а бизнес требует ускорения. Что дальше?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Обновлять поле вручную в коде приложения",
+                    "next": "manual_update"
+                  },
+                  {
+                    "label": "Обновлять поле в той же транзакции, что и изменение состава заказа",
+                    "next": "transaction_update"
+                  },
+                  {
+                    "label": "Использовать VIEW или материализованное представление",
+                    "next": "view_materialized"
+                  }
+                ],
+                "id": "denorm_apply",
+                "text": "Вы добавляете денормализованное поле, например, total в таблицу orders. Как обеспечить его актуальность?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Добавить ещё одну ручную проверку",
+                    "next": "leaf_bug"
+                  },
+                  {
+                    "label": "Перейти на транзакционное обновление или VIEW",
+                    "next": "transaction_update"
+                  }
+                ],
+                "id": "manual_update",
+                "text": "Вы обновляете поле вручную в разных местах приложения. Через неделю обнаружилось расхождение: total не совпадает с суммой позиций. Что делать?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Написать скрипт миграции с пересчётом",
+                    "next": "leaf_good"
+                  },
+                  {
+                    "label": "Оставить как есть, пересчёт не нужен",
+                    "next": "leaf_partial"
+                  }
+                ],
+                "id": "transaction_update",
+                "text": "Вы настроили обновление денормализованного поля в одной транзакции с изменением order_items. Это гарантирует атомарность. Но что если потребуется пересчитать total для всех заказов?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "VIEW",
+                    "next": "leaf_view"
+                  },
+                  {
+                    "label": "Материализованное представление с регулярным refresh",
+                    "next": "leaf_matview"
+                  }
+                ],
+                "id": "view_materialized",
+                "text": "Вы решили использовать VIEW или материализованное представление. VIEW всегда актуален, но может быть медленным. Материализованное представление быстрое, но требует refresh. Что выберете для аналитической витрины?"
+              }
+            ],
+            "review_mode": "ai"
+          },
+          "branchPath": [
+            {
+              "node": "start",
+              "choice": "Применить денормализацию: добавить дублирующие поля"
+            },
+            {
+              "node": "denorm_apply",
+              "choice": "Обновлять поле в той же транзакции, что и изменение состава заказа"
+            },
+            {
+              "node": "transaction_update",
+              "choice": "Написать скрипт миграции с пересчётом"
+            }
+          ]
+        },
+        {
+          "id": "1920",
+          "type": "branch",
+          "content": {
+            "instruction": "Вы — инженер базы данных. Разберитесь, когда индекс реально ускорит запрос, а когда он бесполезен. Проходите по дереву решений: на каждом шаге выбирайте наиболее подходящий вариант. В конце вы получите оценку выбранной стратегии.",
+            "leaves": {
+              "leaf_drop_index": {
+                "text": "Seq Scan может означать, что индекс не подходит под форму запроса, а не что он не нужен. Сначала анализируют запрос, а не удаляют индекс."
+              },
+              "leaf_duplicate": {
+                "text": "Дублирование индекса не решает проблему и замедляет запись. Нужно понять, почему планировщик не выбрал существующий индекс."
+              },
+              "leaf_functional_good": {
+                "text": "Функциональный индекс по LOWER(email) позволяет использовать индекс при WHERE LOWER(email) = .... Это правильное решение для функции над столбцом."
+              },
+              "leaf_leading_percent_bad": {
+                "text": "Обычный индекс по name не поможет при LIKE '%ов': ведущий % скрывает значения от B-tree. Нужен другой тип индекса или другой запрос."
+              },
+              "leaf_leading_percent_good": {
+                "text": "Маска с ведущим % не даёт использовать обычный B-tree индекс. Нужно менять подход: полнотекстовый поиск, триграммы или пересмотр условия."
+              },
+              "leaf_orderby_bad": {
+                "text": "ORDER BY не исправит ситуацию с функцией в WHERE. Индекс по email не будет использован для фильтрации LOWER(email)."
+              },
+              "leaf_rewrite_good": {
+                "text": "Если регистр не важен на уровне данных, можно переписать запрос без LOWER и использовать обычный индекс по email. Это допустимое решение."
+              },
+              "leaf_seq_always": {
+                "text": "Seq Scan дешевле только на маленьких таблицах. На 50 000 строк индекс по email нужен и должен проверяться через EXPLAIN."
+              },
+              "leaf_wrong_column": {
+                "text": "Индекс по name не поможет запросу, который фильтрует по email. Индекс должен соответствовать столбцу в WHERE."
+              }
+            },
+            "max_depth": 5,
+            "nodes": [
+              {
+                "choices": [
+                  {
+                    "label": "Создать индекс по email и проверить план через EXPLAIN",
+                    "next": "check_explain"
+                  },
+                  {
+                    "label": "Создать индекс по name, потому что name тоже ищут",
+                    "next": "leaf_wrong_column"
+                  },
+                  {
+                    "label": "Ничего не делать: на такой таблице Seq Scan всегда быстрее",
+                    "next": "leaf_seq_always"
+                  }
+                ],
+                "id": "start",
+                "text": "Запрос: SELECT name FROM students WHERE email = 'anna.smirnova@mail.ru'. Таблица students содержит 50 000 строк. Индекса по email нет. Что делаете в первую очередь?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Убедиться, что запрос не оборачивает email в функцию и не использует ведущий %",
+                    "next": "check_query_shape"
+                  },
+                  {
+                    "label": "Сразу удалить индекс: раз Seq Scan, индекс не нужен",
+                    "next": "leaf_drop_index"
+                  },
+                  {
+                    "label": "Создать ещё один индекс по email, но с другим именем",
+                    "next": "leaf_duplicate"
+                  }
+                ],
+                "id": "check_explain",
+                "text": "Вы создали CREATE INDEX idx_students_email ON students(email). EXPLAIN показывает Seq Scan. Что проверяете дальше?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Создать функциональный индекс по LOWER(email)",
+                    "next": "leaf_functional_good"
+                  },
+                  {
+                    "label": "Переписать запрос на WHERE email = 'anna.smirnova@mail.ru' без LOWER",
+                    "next": "leaf_rewrite_good"
+                  },
+                  {
+                    "label": "Добавить ORDER BY email, чтобы индекс точно пригодился",
+                    "next": "leaf_orderby_bad"
+                  }
+                ],
+                "id": "check_query_shape",
+                "text": "Запрос оказался WHERE LOWER(email) = 'anna.smirnova@mail.ru'. Индекс по email не используется из-за функции над столбцом. Какое решение правильное?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Осознать, что ведущий % скрывает значения от B-tree, и искать другой подход",
+                    "next": "leaf_leading_percent_good"
+                  },
+                  {
+                    "label": "Создать обычный индекс по name и ждать ускорения",
+                    "next": "leaf_leading_percent_bad"
+                  }
+                ],
+                "id": "check_query_shape_alt",
+                "text": "Запрос: WHERE name LIKE '%ов'. Индекс по name не помогает. Что делаете?"
+              }
+            ],
+            "review_mode": "ai"
+          },
+          "branchPath": [
+            {
+              "node": "start",
+              "choice": "Создать индекс по email и проверить план через EXPLAIN"
+            },
+            {
+              "node": "check_explain",
+              "choice": "Убедиться, что запрос не оборачивает email в функцию и не использует ведущий %"
+            },
+            {
+              "node": "check_query_shape",
+              "choice": "Создать функциональный индекс по LOWER(email)"
+            }
+          ]
+        },
+        {
+          "id": "1921",
+          "type": "branch",
+          "content": {
+            "instruction": "Пройдите по дереву решений и определите, какой антипаттерн SQL описан в каждом сценарии. Выбирайте варианты, чтобы добраться до правильного вывода.",
+            "leaves": {
+              "leaf_bad_like": {
+                "text": "LIKE с ведущим % только ухудшит ситуацию: индекс не будет использоваться. Это другой антипаттерн."
+              },
+              "leaf_good_function": {
+                "text": "Правильно! Сравнение без функции позволит использовать индекс по name. Это решает проблему."
+              },
+              "leaf_no_where": {
+                "text": "WHERE есть, но функция LOWER() мешает индексу. Без WHERE было бы ещё хуже, но это не тот случай."
+              },
+              "leaf_partial_function": {
+                "text": "Это допустимое решение, но оно требует создания дополнительного индекса. Лучше избегать функций в WHERE, если возможно."
+              },
+              "leaf_select_star": {
+                "text": "Нет, SELECT * здесь не главная проблема. Основная причина — функция LOWER() в WHERE, которая блокирует индекс."
+              }
+            },
+            "max_depth": 5,
+            "nodes": [
+              {
+                "choices": [
+                  {
+                    "label": "Функция LOWER() в WHERE блокирует использование индекса",
+                    "next": "node_function"
+                  },
+                  {
+                    "label": "Слишком много столбцов в SELECT *",
+                    "next": "leaf_select_star"
+                  },
+                  {
+                    "label": "Отсутствует WHERE для ограничения строк",
+                    "next": "leaf_no_where"
+                  }
+                ],
+                "id": "start",
+                "text": "Разработчик жалуется, что запрос `SELECT * FROM students WHERE LOWER(name) = 'анна смирнова';` выполняется медленно, хотя по столбцу name есть индекс. В чём проблема?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Сравнивать столбец как есть: `WHERE name = 'Анна Смирнова'`",
+                    "next": "leaf_good_function"
+                  },
+                  {
+                    "label": "Создать индекс по выражению LOWER(name)",
+                    "next": "leaf_partial_function"
+                  },
+                  {
+                    "label": "Использовать LIKE с ведущим %",
+                    "next": "leaf_bad_like"
+                  }
+                ],
+                "id": "node_function",
+                "text": "Верно! Функция над столбцом мешает индексу. Как исправить запрос, чтобы индекс работал?"
+              }
+            ],
+            "review_mode": "ai"
+          },
+          "branchPath": [
+            {
+              "node": "start",
+              "choice": "Функция LOWER() в WHERE блокирует использование индекса"
+            },
+            {
+              "node": "node_function",
+              "choice": "Сравнивать столбец как есть: `WHERE name = 'Анна Смирнова'`"
+            }
+          ]
+        },
+        {
+          "id": "1909",
+          "type": "branch",
+          "content": {
+            "instruction": "Разберите ситуацию с блокировками в PostgreSQL и выберите правильные действия. На каждом шаге выбирайте один вариант — дерево приведёт вас к итоговой оценке.",
+            "leaves": {
+              "leaf_bug": {
+                "text": "Deadlock — не баг СУБД, а следствие порядка блокировок в приложении. Перезапуск не решит проблему."
+              },
+              "leaf_disable": {
+                "text": "Отключать блокировки нельзя — это нарушит целостность данных. Нужно обрабатывать deadlock повтором."
+              },
+              "leaf_disk": {
+                "text": "Ошибка deadlock не связана с диском: это циклическое ожидание блокировок между транзакциями."
+              },
+              "leaf_good": {
+                "text": "Верно: повтор транзакции плюс единый порядок строк, короткие транзакции и пакетные запросы — правильная профилактика deadlock."
+              },
+              "leaf_loop": {
+                "text": "Повтор — правильный шаг, но построчные обновления в цикле увеличивают число точек конфликта. Лучше пакетные запросы."
+              },
+              "leaf_order": {
+                "text": "Повтор — правильный шаг, но порядок обновления, зависящий от ввода пользователя, сам создаёт встречные захваты."
+              },
+              "leaf_swallow": {
+                "text": "Глотать ошибку без повтора нельзя: пользователь получит «500» на штатной гонке. Транзакцию нужно повторить."
+              }
+            },
+            "max_depth": 3,
+            "nodes": [
+              {
+                "choices": [
+                  {
+                    "label": "СУБД сломалась и требует перезапуска",
+                    "next": "leaf_bug"
+                  },
+                  {
+                    "label": "Две транзакции циклически ждут блокировки друг друга",
+                    "next": "detect"
+                  },
+                  {
+                    "label": "Закончилось место на диске",
+                    "next": "leaf_disk"
+                  }
+                ],
+                "id": "start",
+                "text": "Во время параллельной нагрузки два клиента получают ошибку `ERROR: deadlock detected`. Что это означает?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Показать пользователю «500» и ничего не делать",
+                    "next": "leaf_swallow"
+                  },
+                  {
+                    "label": "Повторить транзакцию 2–3 раза",
+                    "next": "retry"
+                  },
+                  {
+                    "label": "Отключить блокировки в настройках",
+                    "next": "leaf_disable"
+                  }
+                ],
+                "id": "detect",
+                "text": "PostgreSQL обнаружил тупик и отменил одну транзакцию. Что должно сделать приложение, получившее эту ошибку?"
+              },
+              {
+                "choices": [
+                  {
+                    "label": "Обновлять строки в едином порядке и делать транзакции короткими",
+                    "next": "leaf_good"
+                  },
+                  {
+                    "label": "Обновлять строки в порядке, зависящем от ввода пользователя",
+                    "next": "leaf_order"
+                  },
+                  {
+                    "label": "Выполнять обновления построчно в цикле",
+                    "next": "leaf_loop"
+                  }
+                ],
+                "id": "retry",
+                "text": "Вы решили добавить повтор. Какие ещё меры профилактики стоит применить, чтобы тупики были реже?"
+              }
+            ],
+            "review_mode": "ai"
+          },
+          "branchPath": [
+            {
+              "node": "start",
+              "choice": "Две транзакции циклически ждут блокировки друг друга"
+            },
+            {
+              "node": "detect",
+              "choice": "Повторить транзакцию 2–3 раза"
+            },
+            {
+              "node": "retry",
+              "choice": "Обновлять строки в едином порядке и делать транзакции короткими"
+            }
+          ]
+        },
+        {
+          "id": "1577",
+          "type": "matching",
+          "content": {
+            "pairs": [
+              {
+                "left": "База данных",
+                "right": "Одна запись сущности со столбцами"
+              },
+              {
+                "left": "Таблица",
+                "right": "Свойство записи: имя, город, оценка"
+              },
+              {
+                "left": "Строка (запись)",
+                "right": "Организованное хранилище связанных таблиц"
+              },
+              {
+                "left": "Столбец (поле)",
+                "right": "Набор строк одной сущности"
+              }
+            ],
+            "question": "Сопоставьте термины реляционной модели с определениями."
+          },
+          "matchingPairs": [
+            {
+              "left": "База данных",
+              "right": "Организованное хранилище связанных таблиц"
+            },
+            {
+              "left": "Таблица",
+              "right": "Набор строк одной сущности"
+            },
+            {
+              "left": "Строка (запись)",
+              "right": "Одна запись сущности со столбцами"
+            },
+            {
+              "left": "Столбец (поле)",
+              "right": "Свойство записи: имя, город, оценка"
+            }
+          ]
+        },
+        {
+          "id": "1578",
+          "type": "matching",
+          "content": {
+            "pairs": [
+              {
+                "left": "COUNT(*)",
+                "right": "Наибольшее значение"
+              },
+              {
+                "left": "AVG(столбец)",
+                "right": "Среднее по непустым значениям"
+              },
+              {
+                "left": "MAX(столбец)",
+                "right": "Количество всех строк"
+              },
+              {
+                "left": "SUM(столбец)",
+                "right": "Сумму значений"
+              }
+            ],
+            "question": "Сопоставьте агрегатные функции с тем, что они считают."
+          },
+          "matchingPairs": [
+            {
+              "left": "COUNT(*)",
+              "right": "Количество всех строк"
+            },
+            {
+              "left": "AVG(столбец)",
+              "right": "Среднее по непустым значениям"
+            },
+            {
+              "left": "MAX(столбец)",
+              "right": "Наибольшее значение"
+            },
+            {
+              "left": "SUM(столбец)",
+              "right": "Сумму значений"
+            }
+          ]
+        },
+        {
+          "id": "1581",
+          "type": "sorting",
+          "content": {
+            "items": [
+              "JOIN enrollments e ON e.student_id = s.id",
+              "SELECT s.name, c.title",
+              "FROM students s",
+              "JOIN courses c ON c.id = e.course_id"
+            ],
+            "question": "Расставьте части JOIN-запроса в порядке выполнения SQL (от источника к результату)."
+          },
+          "sortingOrder": [
+            "FROM students s",
+            "JOIN enrollments e ON e.student_id = s.id",
+            "JOIN courses c ON c.id = e.course_id",
+            "SELECT s.name, c.title"
+          ]
+        },
+        {
+          "id": "1497",
+          "type": "choice",
+          "content": {
+            "body": "",
+            "multi": true,
+            "options": [
+              "ROW_NUMBER",
+              "COUNT",
+              "RANK",
+              "GROUP BY",
+              "NTILE",
+              "ORDER BY"
+            ],
+            "question": "Какие из перечисленных — оконные функции?"
+          },
+          "questions": [
+            {
+              "question": "Какие из перечисленных — оконные функции?",
+              "multi": true,
+              "options": [
+                "ROW_NUMBER",
+                "COUNT",
+                "RANK",
+                "GROUP BY",
+                "NTILE",
+                "ORDER BY"
+              ],
+              "answers": [
+                "ROW_NUMBER",
+                "RANK",
+                "NTILE"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1579",
+          "type": "string",
+          "content": {
+            "case_sensitive": false,
+            "question": "Каким оператором проверяют, что значение в столбце отсутствует (NULL)? Напишите два слова SQL через пробел (как в условии WHERE).",
+            "trim": true
+          },
+          "shortAnswer": "IS NULL"
+        },
+        {
+          "id": "1580",
+          "type": "string",
+          "content": {
+            "case_sensitive": false,
+            "question": "Каким ключевым словом проверяют существование строк, возвращаемых подзапросом, не извлекая сами данные? Напишите одним словом.",
+            "trim": true
+          },
+          "shortAnswer": "EXISTS"
+        }
+      ],
+      "startStep": "1539"
+    }
+  ]
+}
