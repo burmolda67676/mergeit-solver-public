@@ -1,15 +1,15 @@
 // ==UserScript==
 // @name         v3 — MergeIt — помощник по базе
 // @namespace    mergeit-local-helper
-// @version      3.5.2
-// @description  v3.5.2 · Ответы по базе, зимняя тема и журнал ошибок
+// @version      3.6.0
+// @description  v3.6.0 · Ответы по базе, зимняя тема и журнал ошибок
 // @match        https://mergeit.ru/app/*
 // @match        https://*.mergeit.ru/app/*
 // @run-at       document-idle
 // @grant        none
 // @updateURL    https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/main/updates/MergeIt_helper.meta.js
 // @downloadURL  https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/main/updates/MergeIt_helper.user.js
-// @publishedAt  2026-12-16T21:58:12+00:00
+// @publishedAt  2026-12-16T22:04:13+00:00
 // ==/UserScript==
 
 (() => {
@@ -54,8 +54,9 @@
     const controls = document.createElement('div');
     controls.style.cssText = 'display:grid;gap:6px;margin:9px 0';
     const snow = document.createElement('button');
+    const collectStars = document.createElement('button');
     const play = document.createElement('button');
-    for (const button of [snow, play]) {
+    for (const button of [snow, collectStars, play]) {
       button.type = 'button';
       button.className = 'mi-button';
       controls.append(button);
@@ -72,6 +73,16 @@
     snowActions.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px';
     snowActions.append(snow, randomProfile);
     controls.prepend(snowActions);
+    controls.insertBefore(collectStars, play);
+    const starCount = document.createElement('p');
+    starCount.style.cssText = 'margin:0;color:#b8c5d6;font-size:11px';
+    const updateStarCount = () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem('lr_caught_stars') || '{}');
+        starCount.textContent = `Поймано звёзд: ${Number(saved.stars)||0} · золотых: ${Number(saved.golden)||0}`;
+      } catch { starCount.textContent = 'Счётчик снежинок недоступен.'; }
+    };
+    updateStarCount();
 
     randomProfile.onclick = () => {
       const firstId = 1062;
@@ -84,10 +95,11 @@
       location.assign('/app/users/' + id);
     };
 
-    controls.append(info, status);
+    controls.append(starCount, info, status);
     parent.append(controls);
 
     let snowTimer;
+    let collectionTimer;
     let playing = false;
     let runId = 0;
     const known = new Set();
@@ -99,6 +111,8 @@
     const render = () => {
       snow.textContent = snowTimer ? '☃ Остановить автоснежки' : '☃ Автоснежки';
       snow.setAttribute('aria-pressed', String(Boolean(snowTimer)));
+      collectStars.textContent = collectionTimer ? '✧ Остановить сбор' : '✧ Автосбор снежинок';
+      collectStars.setAttribute('aria-pressed', String(Boolean(collectionTimer)));
       play.textContent = playing ? 'Ⅱ Остановить мелодии' : '♫ Автомелодии';
     };
     function stopSnow() {
@@ -106,6 +120,48 @@
       snowTimer = undefined;
       render();
     }
+    function stopStarCollection() {
+      clearInterval(collectionTimer);
+      collectionTimer = undefined;
+      render();
+    }
+    collectStars.onclick = () => {
+      if (collectionTimer) {
+        stopStarCollection();
+        status.textContent = 'Автосбор снежинок остановлен.';
+        return;
+      }
+      if (!/^\/app\/winter\/?$/.test(location.pathname)) {
+        status.textContent = 'Открой страницу Зима, чтобы собирать падающие снежинки.';
+        return;
+      }
+      status.textContent = 'Автосбор включён. Ловлю обычные и золотые снежинки.';
+      collectionTimer = setInterval(() => {
+        if (location.pathname !== '/app/winter' && location.pathname !== '/app/winter/') {
+          stopStarCollection();
+          status.textContent = 'Страница Зима закрыта. Автосбор остановлен.';
+          return;
+        }
+        if (document.hidden || !document.hasFocus()) return;
+        const falling = [...document.querySelectorAll('.falling-star')];
+        for (const star of falling) {
+          const rect = star.getBoundingClientRect();
+          if (!rect.width || !rect.height) continue;
+          const eventInit = {
+            bubbles: true, cancelable: true,
+            clientX: rect.left + rect.width / 2,
+            clientY: rect.top + rect.height / 2,
+            pointerType: 'mouse', isPrimary: true,
+          };
+          const event = typeof PointerEvent === 'function'
+            ? new PointerEvent('pointerdown', eventInit)
+            : new MouseEvent('pointerdown', eventInit);
+          document.dispatchEvent(event);
+        }
+        if (falling.length) updateStarCount();
+      }, 120);
+      render();
+    };
     snow.onclick = () => {
       if (snowTimer) {
         stopSnow();
@@ -267,6 +323,7 @@
       },
       stop() {
         stopSnow();
+        stopStarCollection();
         if (playing) stopMusic('Мелодии остановлены.');
       },
       destroy() {
@@ -2265,7 +2322,7 @@ ${commands.join('\n')}`);
   courseSummaryObserver.observe(document.body,{childList:true,subtree:true});
   const scriptInfo = typeof GM_info !== 'undefined' ? GM_info.script : typeof GM !== 'undefined' ? GM.info?.script : null;
   const scriptVersion = scriptInfo?.name?.match(/\bv(\d+\.\d+\.\d+)\b/)?.[1] ||
-    scriptInfo?.version || '3.5.2'; // Резерв для менеджеров без метаданных
+    scriptInfo?.version || '3.6.0'; // Резерв для менеджеров без метаданных
   const version=document.createElement('span'); version.textContent='v'+scriptVersion.replace(/^v/i,'');
   const updateArea = document.createElement('span');
   updateArea.style.cssText = 'display:inline-flex;align-items:center;gap:4px';
