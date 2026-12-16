@@ -2265,7 +2265,7 @@ ${commands.join('\n')}`);
   courseSummaryObserver.observe(document.body,{childList:true,subtree:true});
   const scriptInfo = typeof GM_info !== 'undefined' ? GM_info.script : typeof GM !== 'undefined' ? GM.info?.script : null;
   const scriptVersion = scriptInfo?.name?.match(/\bv(\d+\.\d+\.\d+)\b/)?.[1] ||
-    scriptInfo?.version || '3.5.0'; // Резерв для менеджеров без метаданных
+    scriptInfo?.version || '3.5.1'; // Резерв для менеджеров без метаданных
   const version=document.createElement('span'); version.textContent='v'+scriptVersion.replace(/^v/i,'');
   const updateArea = document.createElement('span');
   updateArea.style.cssText = 'display:inline-flex;align-items:center;gap:4px';
