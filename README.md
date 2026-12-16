@@ -1,2 +1,2 @@
 # mergeit-solver-public
-Помощник MergeIt и база ответов курса 8
+Помощник MergeIt и базы ответов курсов 8 и 31
