@@ -1,15 +1,15 @@
 // ==UserScript==
 // @name         v3 — MergeIt — помощник по базе
 // @namespace    mergeit-local-helper
-// @version      3.5.1
-// @description  v3.5.1 · Ответы по базе, зимняя тема и журнал ошибок
+// @version      3.5.2
+// @description  v3.5.2 · Ответы по базе, зимняя тема и журнал ошибок
 // @match        https://mergeit.ru/app/*
 // @match        https://*.mergeit.ru/app/*
 // @run-at       document-idle
 // @grant        none
-// @updateURL    https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/updates/MergeIt_helper.meta.js
-// @downloadURL  https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/updates/MergeIt_helper.user.js
-// @publishedAt  2026-12-16T21:52:34+00:00
+// @updateURL    https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/main/updates/MergeIt_helper.meta.js
+// @downloadURL  https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/main/updates/MergeIt_helper.user.js
+// @publishedAt  2026-12-16T21:58:12+00:00
 // ==/UserScript==
 
 (() => {
@@ -2001,7 +2001,7 @@ ${commands.join('\n')}`);
   const basesStatus = document.createElement('p');
   basesStatus.setAttribute('role', 'status');
   const baseDate = document.createElement('p');
-  const basesUrl = 'https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/updates/bases/';
+  const basesUrl = 'https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/main/updates/bases/';
   const checkedKey = 'mergeit-bases-checked-v1';
   let lastBaseCheck;
   try { lastBaseCheck = localStorage.getItem(checkedKey); } catch {}
@@ -2190,7 +2190,7 @@ ${commands.join('\n')}`);
   courseSummaryObserver.observe(document.body,{childList:true,subtree:true});
   const scriptInfo = typeof GM_info !== 'undefined' ? GM_info.script : typeof GM !== 'undefined' ? GM.info?.script : null;
   const scriptVersion = scriptInfo?.name?.match(/\bv(\d+\.\d+\.\d+)\b/)?.[1] ||
-    scriptInfo?.version || '3.5.1'; // Резерв для менеджеров без метаданных
+    scriptInfo?.version || '3.5.2'; // Резерв для менеджеров без метаданных
   const version=document.createElement('span'); version.textContent='v'+scriptVersion.replace(/^v/i,'');
   const updateArea = document.createElement('span');
   updateArea.style.cssText = 'display:inline-flex;align-items:center;gap:4px';
@@ -2220,7 +2220,7 @@ ${commands.join('\n')}`);
     try { previous = localStorage.getItem(updateCheckKey); } catch {}
     updateStatus.textContent = 'Проверяю…' + (previous ? '\nПоследняя проверка: ' + previous + ' SPB' : '');
     try {
-      const response = await fetch('https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/updates/MergeIt_helper.meta.js', {
+      const response = await fetch('https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/main/updates/MergeIt_helper.meta.js', {
         cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(10000),
       });
       if (!response.ok) throw Error('HTTP ' + response.status);
