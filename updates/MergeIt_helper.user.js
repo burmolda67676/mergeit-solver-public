@@ -1,15 +1,15 @@
 // ==UserScript==
-// @name         v3.7.1 — MergeIt — помощник по базе
+// @name         v3.7.2 — MergeIt — помощник по базе
 // @namespace    mergeit-local-helper
-// @version      3.7.1
-// @description  v3.7.1 · Пояснение о назначении помощника
+// @version      3.7.2
+// @description  v3.7.2 · Автозагрузка баз курсов
 // @match        https://mergeit.ru/app/*
 // @match        https://*.mergeit.ru/app/*
 // @run-at       document-idle
 // @grant        none
 // @updateURL    https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/main/updates/MergeIt_helper.meta.js
-// @downloadURL  https://github.com/burmolda67676/mergeit-solver-public/releases/download/v3.7.1/MergeIt_helper-v3.7.1.user.js
-// @publishedAt  2026-12-19T01:21:13+00:00
+// @downloadURL  https://github.com/burmolda67676/mergeit-solver-public/releases/download/v3.7.2/MergeIt_helper-v3.7.2.user.js
+// @publishedAt  2026-12-19T01:35:00+00:00
 // ==/UserScript==
 
 (() => {
@@ -609,6 +609,14 @@
     #mergeit-helper-panel .mi-songbook dl {margin:8px 0;max-height:210px;overflow:auto}
     #mergeit-helper-panel .mi-songbook dt {font-size:12px}
     #mergeit-helper-panel .mi-songbook dd {margin:0 0 6px;color:#a6e9ff;font:600 12px/1.5 monospace}
+    @media(max-width:600px){
+      #mergeit-helper-panel{left:8px;right:8px;bottom:8px;width:auto;max-width:none;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);padding:14px;border-radius:18px}
+      #mergeit-helper-panel .mi-header{gap:7px}
+      #mergeit-helper-panel .mi-tabs{flex-wrap:wrap}
+      #mergeit-helper-panel .mi-tabs button{flex:1 1 calc(50% - 4px);min-height:40px}
+      #mergeit-helper-panel .mi-actions .mi-button{min-height:42px}
+      #mergeit-helper-panel .mi-navigator input{width:100%}
+    }
     @media(prefers-reduced-motion:reduce){#mergeit-helper-panel *{animation:none!important;transition:none!important}}
   `;
   panel.append(styles);
@@ -2082,7 +2090,7 @@ ${commands.join('\n')}`);
     return button;
   }
   const checkBases = baseButton('↻ Проверить обновления', () => syncBases([]));
-  const updateBases = baseButton('Обновить все', () => syncBases(base.courses.map(course => String(course.id))));
+  const updateBases = baseButton('Обновить все', () => syncBases('all'));
   const importBase = baseButton('Добавить JSON', () => fileInput.click());
   const baseActions = document.createElement('div');
   baseActions.className = 'mi-tabs';
@@ -2131,7 +2139,8 @@ ${commands.join('\n')}`);
 
   async function syncBases(ids) {
     if (basesBusy) return;
-    if (ids.length && running) {
+    const wantsDownload = ids === 'all' || (Array.isArray(ids) && ids.length > 0);
+    if (wantsDownload && running) {
       basesStatus.textContent = 'Сначала останови выполнение заданий.';
       return;
     }
@@ -2149,20 +2158,20 @@ ${commands.join('\n')}`);
       baseCatalog = catalog;
       lastBaseCheck = new Date().toISOString();
       try { localStorage.setItem(checkedKey, lastBaseCheck); } catch {}
-      const pending = base.courses.filter(course => {
-        const remote = catalog[String(course.id)];
-        return remote && remote.sha256 !== course.remoteRevision;
+      const installed = new Map(base.courses.map(course => [String(course.id), course]));
+      const pending = Object.entries(catalog).filter(([id, remote]) => {
+        const course = installed.get(id);
+        return !course || remote.sha256 !== course.remoteRevision;
       });
-      if (!ids.length) {
+      if (!wantsDownload) {
         basesStatus.textContent = pending.length ? 'Доступны обновления: ' + pending.length : 'Обновлений для загруженных курсов нет.';
         return;
       }
 
       let updated = 0;
       const failed = [];
-      for (const course of pending.filter(course => ids.includes(String(course.id)))) {
-        const id = String(course.id);
-        const remote = catalog[id];
+      const requested = ids === 'all' ? new Set(Object.keys(catalog)) : new Set(ids);
+      for (const [id, remote] of pending.filter(([id]) => requested.has(id))) {
         basesStatus.textContent = 'Скачиваю базу курса ' + id + '…';
         try {
           const content = await (await fetchBaseFile(remote.file)).arrayBuffer();
@@ -2192,6 +2201,9 @@ ${commands.join('\n')}`);
       if (panel.dataset.tab === 'bases') clampPanel();
     }
   }
+
+  // Fetch and merge every catalogued course at startup. Hashes prevent redundant downloads.
+  if (!autoResume) setTimeout(() => syncBases('all'), 1200);
 
   const themeKey = 'mergeit-helper-theme-v1';
   function applyTheme(theme) {
@@ -2256,7 +2268,7 @@ ${commands.join('\n')}`);
   courseSummaryObserver.observe(document.body,{childList:true,subtree:true});
   const scriptInfo = typeof GM_info !== 'undefined' ? GM_info.script : typeof GM !== 'undefined' ? GM.info?.script : null;
   const scriptVersion = scriptInfo?.name?.match(/\bv(\d+\.\d+\.\d+)\b/)?.[1] ||
-    scriptInfo?.version || '3.7.1'; // Резерв для менеджеров без метаданных
+    scriptInfo?.version || '3.7.2'; // Резерв для менеджеров без метаданных
   const version=document.createElement('span'); version.textContent='v'+scriptVersion.replace(/^v/i,'');
   const updateArea = document.createElement('span');
   updateArea.style.cssText = 'display:inline-flex;align-items:center;gap:4px';
