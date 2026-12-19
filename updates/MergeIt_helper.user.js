@@ -1,15 +1,15 @@
 // ==UserScript==
-// @name         v3 — MergeIt — помощник по базе
+// @name         v3.7.0 — MergeIt — помощник по базе
 // @namespace    mergeit-local-helper
-// @version      3.6.0
-// @description  v3.6.0 · Ответы по базе, зимняя тема и журнал ошибок
+// @version      3.7.0
+// @description  v3.7.0 · База курса 43, зимняя тема и журнал ошибок
 // @match        https://mergeit.ru/app/*
 // @match        https://*.mergeit.ru/app/*
 // @run-at       document-idle
 // @grant        none
 // @updateURL    https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/main/updates/MergeIt_helper.meta.js
 // @downloadURL  https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/main/updates/MergeIt_helper.user.js
-// @publishedAt  2026-12-16T22:04:13+00:00
+// @publishedAt  2026-12-19T00:55:02+00:00
 // ==/UserScript==
 
 (() => {
@@ -2130,6 +2130,9 @@ ${commands.join('\n')}`);
   const courseCheck = document.createElement('p');
   courseCheck.className = 'mi-course-check';
   courseCheck.textContent = 'Курс 31 · Проверено · 90% · 16.12';
+  const courseCheck43 = document.createElement('p');
+  courseCheck43.className = 'mi-course-check';
+  courseCheck43.textContent = 'Курс 43 · Проверено · 91% · 18.12';
   const basesStatus = document.createElement('p');
   basesStatus.setAttribute('role', 'status');
   const baseDate = document.createElement('p');
@@ -2153,7 +2156,7 @@ ${commands.join('\n')}`);
   const baseActions = document.createElement('div');
   baseActions.className = 'mi-tabs';
   baseActions.append(checkBases, updateBases, importBase);
-  basesTab.append(baseActions, baseDate, basesStatus, courseCheck, baseList);
+  basesTab.append(baseActions, baseDate, basesStatus, courseCheck, courseCheck43, baseList);
   panel.append(basesTab);
 
   function renderBases() {
@@ -2322,7 +2325,7 @@ ${commands.join('\n')}`);
   courseSummaryObserver.observe(document.body,{childList:true,subtree:true});
   const scriptInfo = typeof GM_info !== 'undefined' ? GM_info.script : typeof GM !== 'undefined' ? GM.info?.script : null;
   const scriptVersion = scriptInfo?.name?.match(/\bv(\d+\.\d+\.\d+)\b/)?.[1] ||
-    scriptInfo?.version || '3.6.0'; // Резерв для менеджеров без метаданных
+    scriptInfo?.version || '3.7.0'; // Резерв для менеджеров без метаданных
   const version=document.createElement('span'); version.textContent='v'+scriptVersion.replace(/^v/i,'');
   const updateArea = document.createElement('span');
   updateArea.style.cssText = 'display:inline-flex;align-items:center;gap:4px';
