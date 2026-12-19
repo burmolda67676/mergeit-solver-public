@@ -2,21 +2,24 @@
 // @name         v3.7.3 — MergeIt — помощник по базе
 // @namespace    mergeit-local-helper
 // @version      3.7.3
-// @description  Компактный интерфейс для мобильного экрана
+// @description  v3.7.3 · Мобильный интерфейс
 // @match        https://mergeit.ru/app/*
 // @match        https://*.mergeit.ru/app/*
 // @run-at       document-idle
 // @grant        none
 // @updateURL    https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/main/updates/MergeIt_helper.meta.js
-// @downloadURL  https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/main/MergeIt_helper.user.js
+// @downloadURL  https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/main/updates/MergeIt_helper-v3.7.3.user.js
 // @require      https://github.com/burmolda67676/mergeit-solver-public/releases/download/v3.7.2/MergeIt_helper-v3.7.2.user.js
 // ==/UserScript==
 
 (() => {
   'use strict';
-  if (!matchMedia('(max-width:600px)').matches) return;
   const panel = document.querySelector('#mergeit-helper-panel');
-  if (!panel || panel.dataset.mobile373 === 'true') return;
+  if (!panel) return;
+  for (const button of panel.querySelectorAll('button')) {
+    if (button.textContent.includes('0:00–0:12')) button.remove();
+  }
+  if (!matchMedia('(max-width:600px)').matches || panel.dataset.mobile373 === 'true') return;
   panel.dataset.mobile373 = 'true';
 
   const style = document.createElement('style');
