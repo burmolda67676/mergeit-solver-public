@@ -8,7 +8,7 @@
 - [База курса 43 — Harness](https://github.com/burmolda67676/mergeit-solver-public/blob/main/courses/MergeIt_43_Harness.json)
 - [Все файлы релиза](https://github.com/burmolda67676/mergeit-solver-public/releases/tag/v3.7.1)
 
-Скрипт устанавливается через Tampermonkey или Userscripts. Базы можно скачать из вкладки «Базы» и открыть их в помощнике. Базы обновляются вручную.
+Скрипт устанавливается через Tampermonkey (Windows) или Userscripts (Safari). База не скачивается сама. Во вкладке «Базы» можно проверить обновления и вручную скачать базу, затем открыть её в помощнике.
 
 ## Базы
 
