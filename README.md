@@ -4,9 +4,8 @@
 
 ## Скачать
 
-- [Скрипт v3.7.2](https://github.com/burmolda67676/mergeit-solver-public/releases/download/v3.7.2/MergeIt_helper-v3.7.2.user.js)
+- [Скрипт v3.7.3](https://raw.githubusercontent.com/burmolda67676/mergeit-solver-public/main/MergeIt_helper.user.js)
 - [База курса 43 — Harness](https://github.com/burmolda67676/mergeit-solver-public/blob/main/courses/MergeIt_43_Harness.json)
-- [Все файлы релиза](https://github.com/burmolda67676/mergeit-solver-public/releases/tag/v3.7.2)
 
 Скрипт устанавливается через Tampermonkey (Windows) или Userscripts (Safari). На телефоне интерфейс автоматически перестраивается под узкий экран. Скрипт автоматически проверяет каталог и скачивает новые или обновлённые базы при запуске. Загрузка проверяется по SHA-256 и объединяется с сохранённой базой. Во вкладке «Базы» обновление также можно запустить вручную.
 
